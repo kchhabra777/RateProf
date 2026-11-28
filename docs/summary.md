@@ -18,3 +18,4 @@
         * [W1: Frontend UI & Onboarding Design](journals/1024170015-haritika/w1-ui-onboarding.md)
         * [W2: Review Form & 21-Day Cooldown UI](journals/1024170015-haritika/w2-review-modal.md)
         * [W3: Faculty Dialogue & Discussion Threads](journals/1024170015-haritika/w3-faculty-dialogue.md)
+        * [W4: Clerk Integration & Self-Vote Prevention](journals/1024170015-haritika/w4-third-party-authn-clerk.md)
