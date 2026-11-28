@@ -58,13 +58,21 @@ export const generateTeacherSummaries = async (reviews) => {
   }
 
   try {
-    const response = await client.models.generateContent({
-      model: 'gemini-3.5-flash',
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-      }
-    });
+    // Never let a slow model call hold a request open: give up after 12 s and show "unavailable"
+    const GEMINI_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 12000;
+    let timer;
+    const response = await Promise.race([
+      client.models.generateContent({
+        model: 'gemini-3.5-flash',
+        contents: prompt,
+        config: {
+          responseMimeType: "application/json",
+        }
+      }),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`Gemini call timed out after ${GEMINI_TIMEOUT_MS} ms`)), GEMINI_TIMEOUT_MS);
+      })
+    ]).finally(() => clearTimeout(timer));
 
     const resultText = response.text;
     const jsonStr = resultText.replace(/```json\s*/gi, '').replace(/```\s*/gi, '');

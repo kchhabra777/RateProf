@@ -1,4 +1,4 @@
-import { LIMITS, isNonEmptyString, isOptionalString } from "../lib/validate.js";
+import { LIMITS, isNonEmptyString, isOptionalString, toPositiveInt } from "../lib/validate.js";
 import prisma from "../lib/prisma.js";
 import {
     createReview as createReviewService,
@@ -179,7 +179,8 @@ export const getReviews = async (req, res) => {
 
 export const getSingleReview = async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = toPositiveInt(req.params.id);
+        if (!id) return res.status(400).json({ error: "Invalid review id." });
         const review = await getReviewById(id);
         if (!review) {
             return res.status(404).json({ error: "Review not found" });
