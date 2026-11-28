@@ -22,6 +22,7 @@ deployment, as asked for projects hosted on Vercel.
 | Guide / usage (install) | [README → Run it locally](https://github.com/kchhabra777/RateProf#run-it-locally) | Done |
 | Tutorial | [`docs/user-guide.md`](https://github.com/kchhabra777/RateProf/blob/main/docs/user-guide.md): step-by-step for students, faculty and admins | Done |
 | API reference | [`docs/interaction-protocols.md`](https://github.com/kchhabra777/RateProf/blob/main/docs/interaction-protocols.md): route matrix and auth protocol | Done |
+| OpenAPI 3 spec | <https://www.rateprof.tech/openapi.json>: 71 operations with auth, roles, limits and example bodies, for automated tests | Live |
 | Blog / journal | [`journals/`](https://github.com/kchhabra777/RateProf/tree/main/journals): weekly logs, one folder per member (13 weekly entries) | Done |
 | Documentation site | MkDocs Material, built by GitHub Actions: <https://kchhabra777.github.io/RateProf/> | Live |
 | Academic: proposal | [`reports/project-proposal/main.tex`](https://github.com/kchhabra777/RateProf/blob/main/reports/project-proposal/main.tex) (LaTeX source) | Source only |
