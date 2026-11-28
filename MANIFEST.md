@@ -31,7 +31,7 @@ What each top-level file and folder in this repository is for.
 | `package.json` | Root scripts: `npm run dev` starts all services and the frontend. |
 | `Makefile` | `make dev`, `make test`, `make docs`, `make install`. |
 | `vercel.json` | Vercel build settings and `/api` rewrites to the backend. |
-| `deploy-aws.sh` | Runs on EC2: writes `.env` from secrets, installs, starts services with PM2, health check. |
+| `deploy-aws.sh` | Runs on EC2: writes `.env` from secrets, installs, starts services with PM2, health check, and sets up Caddy for HTTPS at `api.rateprof.tech`. |
 | `.github/workflows/deploy-aws.yml` | Deploys the backend to EC2 on every push to `main`. |
 | `.github/workflows/mkdocs.yml` | Builds and publishes the documentation site. |
 | `.env.example` | Template for local environment variables. Real `.env` files are never committed. |

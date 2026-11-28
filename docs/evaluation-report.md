@@ -134,7 +134,9 @@ rather than hide it.
 
 ```text
 Browser (React 19 + Vite, on Vercel)
-        │  /api/*  rewrites
+        │  /api/*  rewrites over HTTPS to api.rateprof.tech
+        ▼
+Caddy (TLS, Let's Encrypt)  only public entry; gateway listens on localhost
         ▼
 API Gateway  (Express, :8000)  verifies Clerk/JWT, rate limits, helmet
         │  adds signed internal header
@@ -158,7 +160,7 @@ admin
 | **SOLID: open/closed** | New review categories, tags and batches are data (DB rows / config), not code changes | |
 | **SOLID: dependency inversion** | AI provider behind `aiService.js`; returning `null` is the contract, so the UI does not care which model or whether it is on | |
 | **Integration** | One `npm run dev` / `make dev` runs all four parts; GitHub Actions deploys the backend on push; Vercel builds the frontend | No automated tests run before deploy yet |
-| **Security** | OTP via `crypto.randomInt`; secrets only in GitHub Actions secrets, services refuse to start without them; gateway is the only trusted source of identity; rate limits on login, OTP and review submission; `helmet` headers; admins from an allow-list, not from the email string | Vercel → backend hop is still plain HTTP to the EC2 address; next fix is TLS on an `api.` subdomain |
+| **Security** | OTP via `crypto.randomInt`; secrets only in GitHub Actions secrets, services refuse to start without them; gateway is the only trusted source of identity; rate limits on login, OTP and review submission; `helmet` headers; admins from an allow-list, not from the email string | Per-IP limits trust `X-Forwarded-For`, which a direct caller of `api.rateprof.tech` can fake; load shedding still caps total load |
 | **Data integrity** | Transactions for check-then-insert; unique constraints; cascade deletes | |
 
 ---
@@ -191,7 +193,7 @@ The weekly journals in `journals/` record the same history per member.
 | Part | Host |
 | :--- | :--- |
 | Frontend (React build) | **Vercel**, custom domain `rateprof.tech` (backup: `campus-feedback-system.vercel.app`) |
-| API gateway + 2 microservices | **AWS EC2**, kept running by **PM2** |
+| API gateway + 2 microservices | **AWS EC2**, kept running by **PM2**, behind **Caddy** for HTTPS at `api.rateprof.tech` |
 | Database | **Neon** serverless PostgreSQL |
 | Docs | GitHub Pages (MkDocs) |
 
@@ -226,6 +228,7 @@ RateProf is live and its core rules (verified, eligible, one review per
 course per 21 days, one vote per user) hold under concurrent load. The
 biggest lesson came from testing our own claim adversarially: the first audit
 failed us on security, and fixing it changed how the services trust each
-other. Open work: HTTPS between Vercel and the backend, one owner for the
-database schema, tests in CI before deploy, latency measurement, and a user
+other. Since then, the API is served only over HTTPS (Caddy with a Let's
+Encrypt certificate) and the gateway no longer accepts direct connections.
+Open work: one owner for the database schema, tests in CI before deploy, latency measurement, and a user
 study with our batch.
