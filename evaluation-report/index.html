@@ -1514,19 +1514,21 @@ rather than hide it.</p>
 <h2 id="5-principles-of-se-in-implementation">5. Principles of SE in implementation<a class="headerlink" href="#5-principles-of-se-in-implementation" title="Permanent link">&para;</a></h2>
 <p><strong>Architecture.</strong></p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Browser (React 19 + Vite, on Vercel)
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>        │  /api/*  rewrites
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>        │  /api/*  rewrites over HTTPS to api.rateprof.tech
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        ▼
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>API Gateway  (Express, :8000)  verifies Clerk/JWT, rate limits, helmet
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        │  adds signed internal header
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>   ┌────┴─────────────────────┐
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>   ▼                          ▼
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>auth-service (:6001)      feedback-microservice (:6002)
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>users, profiles,          reviews, votes, replies, flags,
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>courses, support,         ratings, tags, Gemini summary
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>admin
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>   └────────────┬─────────────┘
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>                ▼
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>       PostgreSQL (Neon) via Prisma
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Caddy (TLS, Let's Encrypt)  only public entry; gateway listens on localhost
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        ▼
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>API Gateway  (Express, :8000)  verifies Clerk/JWT, rate limits, helmet
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        │  adds signed internal header
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>   ┌────┴─────────────────────┐
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>   ▼                          ▼
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>auth-service (:6001)      feedback-microservice (:6002)
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>users, profiles,          reviews, votes, replies, flags,
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>courses, support,         ratings, tags, Gemini summary
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>admin
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>   └────────────┬─────────────┘
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>                ▼
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>       PostgreSQL (Neon) via Prisma
 </span></code></pre></div>
 <table>
 <thead>
@@ -1575,7 +1577,7 @@ rather than hide it.</p>
 <tr>
 <td style="text-align: left;"><strong>Security</strong></td>
 <td style="text-align: left;">OTP via <code>crypto.randomInt</code>; secrets only in GitHub Actions secrets, services refuse to start without them; gateway is the only trusted source of identity; rate limits on login, OTP and review submission; <code>helmet</code> headers; admins from an allow-list, not from the email string</td>
-<td style="text-align: left;">Vercel → backend hop is still plain HTTP to the EC2 address; next fix is TLS on an <code>api.</code> subdomain</td>
+<td style="text-align: left;">Per-IP limits trust <code>X-Forwarded-For</code>, which a direct caller of <code>api.rateprof.tech</code> can fake; load shedding still caps total load</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Data integrity</strong></td>
@@ -1662,7 +1664,7 @@ rather than hide it.</p>
 </tr>
 <tr>
 <td style="text-align: left;">API gateway + 2 microservices</td>
-<td style="text-align: left;"><strong>AWS EC2</strong>, kept running by <strong>PM2</strong></td>
+<td style="text-align: left;"><strong>AWS EC2</strong>, kept running by <strong>PM2</strong>, behind <strong>Caddy</strong> for HTTPS at <code>api.rateprof.tech</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">Database</td>
@@ -1701,8 +1703,9 @@ the AI summary loads; check <code>pm2 status</code> shows all three services onl
 course per 21 days, one vote per user) hold under concurrent load. The
 biggest lesson came from testing our own claim adversarially: the first audit
 failed us on security, and fixing it changed how the services trust each
-other. Open work: HTTPS between Vercel and the backend, one owner for the
-database schema, tests in CI before deploy, latency measurement, and a user
+other. Since then, the API is served only over HTTPS (Caddy with a Let's
+Encrypt certificate) and the gateway no longer accepts direct connections.
+Open work: one owner for the database schema, tests in CI before deploy, latency measurement, and a user
 study with our batch.</p>
 
 
@@ -1724,7 +1727,7 @@ study with our batch.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 28, 2026 12:52:26 UTC">November 28, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 28, 2026 16:29:31 UTC">November 28, 2026</span>
   </span>
 
     
