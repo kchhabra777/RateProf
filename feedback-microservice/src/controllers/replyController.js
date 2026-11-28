@@ -1,3 +1,4 @@
+import { LIMITS, toPositiveInt } from "../lib/validate.js";
 import {
     createReply as createReplyService,
     getRepliesByReview as getRepliesService,
@@ -10,8 +11,16 @@ export const createReply = async (req, res) => {
         const { id } = req.params; // reviewId
         const { replyText, parentReplyId } = req.body;
 
-        if (!replyText || replyText.trim() === "") {
+        if (typeof replyText !== "string" || replyText.trim() === "") {
             return res.status(400).json({ error: "Reply text is required" });
+        }
+        if (replyText.length > LIMITS.replyText) {
+            return res.status(400).json({ error: `Reply must be at most ${LIMITS.replyText} characters.` });
+        }
+        const reviewId = toPositiveInt(id);
+        const parentId = parentReplyId === undefined || parentReplyId === null ? null : toPositiveInt(parentReplyId);
+        if (!reviewId || (parentReplyId !== undefined && parentReplyId !== null && !parentId)) {
+            return res.status(400).json({ error: "Invalid review or reply id." });
         }
 
         // Author identity, role and badge come from the gateway-verified user so nobody can post as "Faculty"
@@ -27,13 +36,13 @@ export const createReply = async (req, res) => {
         }
 
         const reply = await createReplyService({
-            reviewId: Number(id),
+            reviewId,
             authorId: author.id,
             authorRole: author.role,
             authorName,
             authorBadge,
             replyText: replyText.trim(),
-            parentReplyId: parentReplyId ? Number(parentReplyId) : null
+            parentReplyId: parentId
         });
 
         return res.status(201).json({ reply });
@@ -48,11 +57,12 @@ export const voteOnReply = async (req, res) => {
         const { replyId } = req.params;
         const { vote } = req.body;
 
-        if (!vote || !["UP", "DOWN"].includes(vote.type)) {
+        if (!vote || typeof vote !== "object" || !["UP", "DOWN"].includes(vote.type)) {
             return res.status(400).json({ error: "Vote type must be UP or DOWN" });
         }
 
-        const numReplyId = Number(replyId);
+        const numReplyId = toPositiveInt(replyId);
+        if (!numReplyId) return res.status(400).json({ error: "Invalid reply id." });
 
         // Voter is the gateway-verified user; any user ID in the body is ignored
         const result = await voteReplyService({

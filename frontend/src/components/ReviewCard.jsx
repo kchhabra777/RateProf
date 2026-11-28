@@ -587,6 +587,7 @@ export const ReviewCard = ({ review, onUpdate }) => {
                 <input
                   type="text"
                   className="form-input"
+                  maxLength={1500}
                   placeholder={
                     replyingTo
                       ? `Write your reply to ${replyingTo.name}...`

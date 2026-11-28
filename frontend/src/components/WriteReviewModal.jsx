@@ -260,6 +260,7 @@ export const WriteReviewModal = ({ teacher, onClose, onSuccess }) => {
               value={reviewText}
               onChange={(e) => setReviewText(e.target.value)}
               rows={5}
+              maxLength={3000}
               required
             />
           </div>

@@ -17,3 +17,9 @@ app.listen(PORT, () => {
   console.log(`🚀 Auth & Profile Microservice running on port ${PORT}`);
 });
 
+
+// Log stray promise rejections instead of letting one bad request take the whole process down.
+// Real crashes (uncaught exceptions) still exit so PM2 restarts the service cleanly.
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled promise rejection:", reason);
+});

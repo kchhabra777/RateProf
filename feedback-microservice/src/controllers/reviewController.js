@@ -1,3 +1,4 @@
+import { LIMITS, isNonEmptyString, isOptionalString } from "../lib/validate.js";
 import prisma from "../lib/prisma.js";
 import {
     createReview as createReviewService,
@@ -27,23 +28,32 @@ export const createReview = async (req, res) => {
         }
         const studentProfile = reviewerUser.studentProfile;
 
-        if (!reviewee || !reviewee.userId) {
+        if (!reviewee || typeof reviewee !== "object" || typeof reviewee.userId !== "string" || reviewee.userId.length > 100) {
             return res.status(400).json({
                 error: "Reviewee teacher information is required"
             });
         }
 
         const numRating = Number(rating);
-        if (!numRating || numRating < 1 || numRating > 5) {
+        if (!Number.isInteger(numRating) || numRating < 1 || numRating > 5) {
             return res.status(400).json({
                 error: "Rating must be an integer between 1 and 5"
             });
         }
 
-        if (!reviewText || reviewText.trim() === "") {
+        if (typeof reviewText !== "string" || reviewText.trim() === "") {
             return res.status(400).json({
                 error: "Review text cannot be empty"
             });
+        }
+        if (reviewText.length > LIMITS.reviewText) {
+            return res.status(400).json({ error: `Review text must be at most ${LIMITS.reviewText} characters.` });
+        }
+        if (![context, courseCode, courseName].every((v) => isOptionalString(v, LIMITS.shortField))) {
+            return res.status(400).json({ error: "Course details are invalid." });
+        }
+        if (tags !== undefined && tags !== null && (!Array.isArray(tags) || tags.length > LIMITS.tags || !tags.every((t) => isNonEmptyString(t, 100)))) {
+            return res.status(400).json({ error: "Tags are invalid." });
         }
 
         // Same batch/branch/elective rule the frontend checks via /courses/check-eligibility,

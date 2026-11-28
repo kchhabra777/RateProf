@@ -7,10 +7,13 @@ import flagRoutes from "./routes/flagRoutes.js";
 import replyRoutes from "./routes/replyRoutes.js";
 import ratingRoutes from "./routes/ratingRoutes.js";
 import { attachGatewayUser } from "./lib/gatewayAuth.js";
+import { safeErrorResponses } from "./lib/safeErrors.js";
 
 const app = express();
+app.disable("x-powered-by");
 
 app.use(cors());
+app.use(safeErrorResponses);
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 
@@ -28,6 +31,8 @@ app.use("/reviews", voteRoutes);
 app.use("/reviews", replyRoutes);
 app.use("/reviews", reviewRoutes);
 app.use("/ratings", ratingRoutes);
+
+app.use((req, res) => res.status(404).json({ error: "Not found" }));
 
 // Return JSON for body-parser failures (oversized or malformed payloads) instead of an HTML page
 app.use((err, req, res, next) => {

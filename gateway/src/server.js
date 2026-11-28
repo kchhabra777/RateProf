@@ -54,12 +54,32 @@ app.use((req, res, next) => {
   next();
 });
 
+// Load shedding: when too many requests are already in flight, answer new ones with a fast 503
+// instead of queueing them until the database and services fall over. Protects availability
+// even when per-IP limits are evaded (e.g. many source IPs or spoofed forwarding headers).
+const MAX_IN_FLIGHT = Number(process.env.MAX_IN_FLIGHT) || 250;
+let inFlight = 0;
+app.use((req, res, next) => {
+  if (req.path === "/health" || req.path === "/") return next();
+  if (inFlight >= MAX_IN_FLIGHT) {
+    res.set("Retry-After", "5");
+    return res.status(503).json({ error: "Server is busy. Please try again in a few seconds." });
+  }
+  inFlight++;
+  let released = false;
+  const release = () => { if (!released) { released = true; inFlight--; } };
+  res.on("finish", release);
+  res.on("close", release);
+  next();
+});
+
 // Strip client spoofed headers and verify valid token first so limiters know the user identity
 app.use(clerkAuthMiddleware);
 
 // ── Rate Limiters (Campus NAT & User Aware) ──
 // 1. General API limiter (protects against DDoS while accommodating 1000s on campus Wi-Fi)
 const generalLimiter = rateLimit({
+  skip: (req) => req.path === "/health" || req.path === "/",
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 10000, // High threshold for campus-wide NAT egress IP
   keyGenerator: (req) => req.headers["x-user-id"] || req.ip,
@@ -91,8 +111,10 @@ const loginLimiter = rateLimit({
   message: { error: "Too many login attempts. Please try again after 15 minutes." }
 });
 
-// 4. Review creation limiter (per authenticated student)
+// 4. Review write limiter (per authenticated student): new reviews, replies, votes and flags.
+// Reading reviews is not counted, so browsing teacher pages never hits this limit.
 const reviewSubmissionLimiter = rateLimit({
+  skip: (req) => req.method === "GET" || req.method === "HEAD",
   windowMs: 10 * 60 * 1000,
   max: 15,
   keyGenerator: (req) => req.headers["x-user-id"] || req.ip,
@@ -102,6 +124,21 @@ const reviewSubmissionLimiter = rateLimit({
   message: { error: "You are submitting reviews too rapidly. Please slow down." }
 });
 
+// 1b. Burst limiter: caps short floods (load-testing tools, scripts) long before the
+// 15-minute budget above runs out. 300/min is far above what a person clicking around needs.
+const isHealthCheck = (req) => req.path === "/health" || req.path === "/";
+const burstLimiter = rateLimit({
+  skip: isHealthCheck,
+  windowMs: 60 * 1000,
+  max: Number(process.env.BURST_LIMIT_PER_MIN) || 300,
+  keyGenerator: (req) => req.headers["x-user-id"] || req.ip,
+  validate: { keyGeneratorIpFallback: false },
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many requests in a short time. Please wait a minute and try again." }
+});
+
+app.use(burstLimiter);
 app.use(generalLimiter);
 app.use([
   "/api/auth/send-otp",
@@ -135,6 +172,8 @@ app.use(["/api/auth/login", "/auth/login"], loginLimiter);
 const proxyOptions = (target) => ({
   target,
   changeOrigin: true,
+  proxyTimeout: 20000,
+  timeout: 20000,
   on: {
     proxyReq: (proxyReq, req) => {
       // Inject signed internal gateway secret to authenticate gateway-to-service traffic
@@ -162,14 +201,7 @@ const proxyOptions = (target) => ({
 
 // Root and Health Check
 app.get(["/", "/health"], (req, res) => {
-  res.json({
-    status: "OK",
-    service: "Campus Feedback API Gateway",
-    services: {
-      authService: AUTH_SERVICE_URL,
-      feedbackService: FEEDBACK_SERVICE_URL
-    }
-  });
+  res.json({ status: "OK", service: "Campus Feedback API Gateway" });
 });
 
 // Proxy /api/auth/* and /auth/* -> AUTH_SERVICE_URL/auth/*
@@ -215,6 +247,8 @@ app.use(
   createProxyMiddleware(proxyOptions(`${FEEDBACK_SERVICE_URL}/ratings`))
 );
 
+app.use((req, res) => res.status(404).json({ error: "Not found" }));
+
 app.listen(PORT, () => {
   console.log(`🌐 API Gateway listening on port ${PORT}`);
   console.log(`   Auth routes     -> ${AUTH_SERVICE_URL}/auth`);
@@ -223,4 +257,10 @@ app.listen(PORT, () => {
   console.log(`   Support routes  -> ${AUTH_SERVICE_URL}/support`);
   console.log(`   Reviews routes  -> ${FEEDBACK_SERVICE_URL}/reviews`);
   console.log(`   Ratings routes  -> ${FEEDBACK_SERVICE_URL}/ratings`);
+});
+
+// Log stray promise rejections instead of letting one bad request take the whole process down.
+// Real crashes (uncaught exceptions) still exit so PM2 restarts the service cleanly.
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled promise rejection:", reason);
 });
