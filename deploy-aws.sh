@@ -19,8 +19,9 @@ SMTP_PASS="${SMTP_PASS:-}"
 SMTP_FROM="${SMTP_FROM:-}"
 # HTTPS front door for the API (Caddy + Let's Encrypt). Set API_DOMAIN="" to skip.
 API_DOMAIN="${API_DOMAIN-api.rateprof.tech}"
-# 0.0.0.0 keeps port 8000 reachable from the internet; 127.0.0.1 makes Caddy (HTTPS) the only way in.
-GATEWAY_HOST="${GATEWAY_HOST:-0.0.0.0}"
+# 127.0.0.1: the gateway only listens inside the server, so HTTPS through Caddy is the only way in.
+# Set GATEWAY_HOST=0.0.0.0 to expose port 8000 again (e.g. if Caddy is removed).
+GATEWAY_HOST="${GATEWAY_HOST:-127.0.0.1}"
 
 # .env files readable by the deploy user only
 umask 077
