@@ -15,8 +15,9 @@ const FEEDBACK_SERVICE_URL = (process.env.FEEDBACK_SERVICE_URL || "http://localh
 const GATEWAY_INTERNAL_SECRET = requireEnv("GATEWAY_INTERNAL_SECRET");
 requireEnv("JWT_SECRET");
 
-// Trust proxy for proper IP resolution in hosted environments (e.g. Render, Vercel, Railway)
-app.set("trust proxy", 1);
+// Client IP comes from X-Forwarded-For. Chain in production: browser -> Vercel -> Caddy (HTTPS) -> gateway,
+// so two proxies are trusted. Set TRUST_PROXY_HOPS to match if the chain changes.
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS) || 1);
 
 // Browser origins allowed to call the API with credentials. Extra origins (e.g. a preview
 // deployment) can be added through CORS_EXTRA_ORIGINS as a comma-separated list.
@@ -249,8 +250,10 @@ app.use(
 
 app.use((req, res) => res.status(404).json({ error: "Not found" }));
 
-app.listen(PORT, () => {
-  console.log(`🌐 API Gateway listening on port ${PORT}`);
+// HOST=127.0.0.1 in production once HTTPS is live, so the gateway is only reachable through Caddy
+const HOST = process.env.HOST || "0.0.0.0";
+app.listen(PORT, HOST, () => {
+  console.log(`🌐 API Gateway listening on ${HOST}:${PORT}`);
   console.log(`   Auth routes     -> ${AUTH_SERVICE_URL}/auth`);
   console.log(`   Profiles routes -> ${AUTH_SERVICE_URL}/profiles`);
   console.log(`   Courses routes  -> ${AUTH_SERVICE_URL}/courses`);

@@ -17,6 +17,10 @@ SMTP_PORT="${SMTP_PORT:-587}"
 SMTP_USER="${SMTP_USER:-}"
 SMTP_PASS="${SMTP_PASS:-}"
 SMTP_FROM="${SMTP_FROM:-}"
+# HTTPS front door for the API (Caddy + Let's Encrypt). Set API_DOMAIN="" to skip.
+API_DOMAIN="${API_DOMAIN-api.rateprof.tech}"
+# 0.0.0.0 keeps port 8000 reachable from the internet; 127.0.0.1 makes Caddy (HTTPS) the only way in.
+GATEWAY_HOST="${GATEWAY_HOST:-0.0.0.0}"
 
 # .env files readable by the deploy user only
 umask 077
@@ -52,6 +56,8 @@ ENVFILE
 echo "📦 Configuring gateway .env..."
 cat << ENVFILE > gateway/.env
 PORT=8000
+HOST=${GATEWAY_HOST}
+TRUST_PROXY_HOPS=2
 NODE_ENV=production
 AUTH_SERVICE_URL=http://localhost:6001
 FEEDBACK_SERVICE_URL=http://localhost:6002
@@ -91,6 +97,53 @@ for url in http://localhost:8000/health http://localhost:6001/health http://loca
   fi
   echo "   ✓ $url"
 done
+
+# 7. HTTPS for the API: Caddy terminates TLS on 443 with a free Let's Encrypt certificate and
+#    forwards to the gateway on localhost:8000. Never fails the deploy: before the DNS record
+#    and AWS ports 80/443 are in place, it only prints a warning.
+if [ -n "$API_DOMAIN" ]; then
+  echo "🔒 Setting up HTTPS for ${API_DOMAIN}..."
+  if ! command -v caddy > /dev/null 2>&1; then
+    if command -v apt-get > /dev/null 2>&1 && sudo -n true 2>/dev/null; then
+      sudo -n apt-get update -qq
+      sudo -n apt-get install -y -qq debian-keyring debian-archive-keyring apt-transport-https curl gnupg > /dev/null
+      curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo -n gpg --batch --yes --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+      curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo -n tee /etc/apt/sources.list.d/caddy-stable.list > /dev/null
+      sudo -n apt-get update -qq
+      sudo -n apt-get install -y -qq caddy > /dev/null
+    else
+      echo "⚠️  Could not install Caddy automatically (needs apt-get and passwordless sudo)." >&2
+    fi
+  fi
+  if command -v caddy > /dev/null 2>&1; then
+    # Keep the client IP that Vercel puts in X-Forwarded-For; the gateway reads it (TRUST_PROXY_HOPS=2)
+    sudo -n tee /etc/caddy/Caddyfile > /dev/null << CADDYFILE
+{
+  servers {
+    trusted_proxies static 0.0.0.0/0 ::/0
+  }
+}
+
+${API_DOMAIN} {
+  encode gzip
+  reverse_proxy 127.0.0.1:8000
+}
+CADDYFILE
+    sudo -n systemctl enable caddy > /dev/null 2>&1 || true
+    sudo -n systemctl reload caddy 2> /dev/null || sudo -n systemctl restart caddy
+    ok=""
+    for _ in $(seq 1 20); do
+      if curl -fsS --max-time 5 --resolve "${API_DOMAIN}:443:127.0.0.1" "https://${API_DOMAIN}/health" > /dev/null 2>&1; then ok=1; break; fi
+      sleep 3
+    done
+    if [ -n "$ok" ]; then
+      echo "   ✓ https://${API_DOMAIN}/health (valid certificate)"
+    else
+      echo "⚠️  HTTPS not ready yet for ${API_DOMAIN}. Check: DNS A record points here, and AWS security group allows ports 80 and 443." >&2
+      sudo -n journalctl -u caddy --no-pager -n 15 2> /dev/null | grep -iE "error|challenge|certificate|obtain" || true
+    fi
+  fi
+fi
 
 echo ""
 echo "========================================================="
