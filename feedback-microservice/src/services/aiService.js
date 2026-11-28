@@ -58,21 +58,40 @@ export const generateTeacherSummaries = async (reviews) => {
   }
 
   try {
-    // Never let a slow model call hold a request open: give up after 12 s and show "unavailable"
-    const GEMINI_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 12000;
-    let timer;
-    const response = await Promise.race([
-      client.models.generateContent({
-        model: 'gemini-3.5-flash',
-        contents: prompt,
-        config: {
-          responseMimeType: "application/json",
-        }
-      }),
-      new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error(`Gemini call timed out after ${GEMINI_TIMEOUT_MS} ms`)), GEMINI_TIMEOUT_MS);
-      })
-    ]).finally(() => clearTimeout(timer));
+    // Try models in order (first that answers wins). Each attempt is capped so the whole request
+    // stays under the gateway's 20 s proxy timeout; low "thinking" keeps answers fast.
+    // Override with GEMINI_MODELS="model-a,model-b" if Google retires or overloads a model.
+    const MODELS = (process.env.GEMINI_MODELS || "gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.5-flash")
+      .split(",").map((m) => m.trim()).filter(Boolean);
+    const ATTEMPT_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 8000;
+    const TOTAL_BUDGET_MS = 16000;
+    const started = Date.now();
+    let response = null;
+    for (const model of MODELS) {
+      const remaining = TOTAL_BUDGET_MS - (Date.now() - started);
+      if (remaining < 1500) break;
+      let timer;
+      try {
+        response = await Promise.race([
+          client.models.generateContent({
+            model,
+            contents: prompt,
+            config: {
+              responseMimeType: "application/json",
+              thinkingConfig: { thinkingLevel: "low" }
+            }
+          }),
+          new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error(`timed out after ${Math.min(ATTEMPT_TIMEOUT_MS, remaining)} ms`)), Math.min(ATTEMPT_TIMEOUT_MS, remaining));
+          })
+        ]).finally(() => clearTimeout(timer));
+        break;
+      } catch (attemptError) {
+        console.warn(`Gemini model ${model} failed: ${String(attemptError.message).slice(0, 200)}`);
+        response = null;
+      }
+    }
+    if (!response) throw new Error(`All Gemini models failed (${MODELS.join(", ")})`);
 
     const resultText = response.text;
     const jsonStr = resultText.replace(/```json\s*/gi, '').replace(/```\s*/gi, '');
