@@ -101,14 +101,20 @@ done
 # 7. HTTPS for the API: Caddy terminates TLS on 443 with a free Let's Encrypt certificate and
 #    forwards to the gateway on localhost:8000. Never fails the deploy: before the DNS record
 #    and AWS ports 80/443 are in place, it only prints a warning.
-if [ -n "$API_DOMAIN" ]; then
+setup_https() {
+  # Files installed system-wide must be world-readable (the .env umask above is 077)
+  umask 022
   echo "🔒 Setting up HTTPS for ${API_DOMAIN}..."
+  if [ -f /usr/share/keyrings/caddy-stable-archive-keyring.gpg ]; then
+    sudo -n chmod 644 /usr/share/keyrings/caddy-stable-archive-keyring.gpg /etc/apt/sources.list.d/caddy-stable.list 2> /dev/null || true
+  fi
   if ! command -v caddy > /dev/null 2>&1; then
     if command -v apt-get > /dev/null 2>&1 && sudo -n true 2>/dev/null; then
       sudo -n apt-get update -qq
       sudo -n apt-get install -y -qq debian-keyring debian-archive-keyring apt-transport-https curl gnupg > /dev/null
       curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo -n gpg --batch --yes --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
       curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo -n tee /etc/apt/sources.list.d/caddy-stable.list > /dev/null
+      sudo -n chmod 644 /usr/share/keyrings/caddy-stable-archive-keyring.gpg /etc/apt/sources.list.d/caddy-stable.list
       sudo -n apt-get update -qq
       sudo -n apt-get install -y -qq caddy > /dev/null
     else
@@ -143,6 +149,9 @@ CADDYFILE
       sudo -n journalctl -u caddy --no-pager -n 15 2> /dev/null | grep -iE "error|challenge|certificate|obtain" || true
     fi
   fi
+}
+if [ -n "$API_DOMAIN" ]; then
+  setup_https || echo "⚠️  HTTPS setup hit an error; the API keeps running on port 8000." >&2
 fi
 
 echo ""
