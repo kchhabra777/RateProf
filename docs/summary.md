@@ -6,6 +6,8 @@
 * [Interaction Protocols & API Contracts](interaction-protocols.md)
 * [Atomic Transactions & Math Models](atomic-transactions.md)
 * [Concurrency Benchmarks](concurrency-benchmarks.md)
+* [User Guide & Tutorial](user-guide.md)
+* [Evaluation Report](evaluation-report.md)
 * Team Journals
     * [Krishna Chhabra (1024170001)](journals/1024170001-krishna-chhabra/index.md)
         * [W1: Database Design & Basic CRUD](journals/1024170001-krishna-chhabra/w1-database-crud.md)
