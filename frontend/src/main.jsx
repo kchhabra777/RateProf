@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { Toaster } from 'sonner';
 import { SpeedInsights } from '@vercel/speed-insights/react';
+import { Analytics } from '@vercel/analytics/react';
 import './index.css';
 import { setupServiceWorker } from './pwa';
 
@@ -36,6 +37,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <App />
           <Toaster theme="dark" richColors closeButton position="bottom-right" />
           <SpeedInsights />
+          <Analytics />
         </AuthProvider>
       </ClerkProvider>
     </ErrorBoundary>
