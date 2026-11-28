@@ -5,31 +5,31 @@
   "rewrites": [
     {
       "source": "/api/:match*",
-      "destination": "http://3.82.17.79:8000/api/:match*"
+      "destination": "https://api.rateprof.tech/api/:match*"
     },
     {
       "source": "/auth/:match*",
-      "destination": "http://3.82.17.79:8000/auth/:match*"
+      "destination": "https://api.rateprof.tech/auth/:match*"
     },
     {
       "source": "/profiles/:match*",
-      "destination": "http://3.82.17.79:8000/profiles/:match*"
+      "destination": "https://api.rateprof.tech/profiles/:match*"
     },
     {
       "source": "/courses/:match*",
-      "destination": "http://3.82.17.79:8000/courses/:match*"
+      "destination": "https://api.rateprof.tech/courses/:match*"
     },
     {
       "source": "/admin/:match*",
-      "destination": "http://3.82.17.79:8000/admin/:match*"
+      "destination": "https://api.rateprof.tech/admin/:match*"
     },
     {
       "source": "/reviews/:match*",
-      "destination": "http://3.82.17.79:8000/reviews/:match*"
+      "destination": "https://api.rateprof.tech/reviews/:match*"
     },
     {
       "source": "/ratings/:match*",
-      "destination": "http://3.82.17.79:8000/ratings/:match*"
+      "destination": "https://api.rateprof.tech/ratings/:match*"
     },
     {
       "source": "/(.*)",
