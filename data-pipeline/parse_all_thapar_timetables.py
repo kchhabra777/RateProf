@@ -1,3 +1,6 @@
+import os
+# Run from anywhere: paths below are relative to this folder (data-pipeline/)
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import csv
 import re
 import json
@@ -567,15 +570,15 @@ def parse_pg_file(filename):
 
 all_results = []
 files_to_parse = [
-    ("timetable_1st_year_a.csv", "ug"),
-    ("timetable_1st_year_b.csv", "ug"),
-    ("timetable_2nd_year_a.csv", "ug"),
-    ("timetable_2nd_year_b.csv", "ug"),
-    ("timetable_3rd_year_a.csv", "ug"),
-    ("timetable_3rd_year_b.csv", "ug"),
-    ("timetable_4th_year_a.csv", "ug"),
-    ("timetable_4th_year_b.csv", "ug"),
-    ("timetable_pg.csv", "pg")
+    ("timetables/timetable_1st_year_a.csv", "ug"),
+    ("timetables/timetable_1st_year_b.csv", "ug"),
+    ("timetables/timetable_2nd_year_a.csv", "ug"),
+    ("timetables/timetable_2nd_year_b.csv", "ug"),
+    ("timetables/timetable_3rd_year_a.csv", "ug"),
+    ("timetables/timetable_3rd_year_b.csv", "ug"),
+    ("timetables/timetable_4th_year_a.csv", "ug"),
+    ("timetables/timetable_4th_year_b.csv", "ug"),
+    ("timetables/timetable_pg.csv", "pg")
 ]
 
 for fpath, ftype in files_to_parse:
@@ -659,10 +662,10 @@ output_data = {
     "offerings": offerings_list
 }
 
-with open('auth-service/src/scripts/timetable_data.json', 'w', encoding='utf-8') as f:
+with open('../auth-service/src/scripts/timetable_data.json', 'w', encoding='utf-8') as f:
     json.dump(output_data, f, indent=2)
 
-with open('auth-service/src/scripts/all_batches.json', 'w', encoding='utf-8') as f:
+with open('../auth-service/src/scripts/all_batches.json', 'w', encoding='utf-8') as f:
     json.dump(sorted(list(unique_batches)), f, indent=2)
 
 print("\n=======================================================")

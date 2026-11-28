@@ -1,3 +1,6 @@
+import os
+# Run from anywhere: paths below are relative to this folder (data-pipeline/)
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import json
 import re
 
@@ -157,7 +160,7 @@ output_data = {
     "offerings": offerings_list
 }
 
-with open('auth-service/src/scripts/timetable_data.json', 'w') as f:
+with open('../auth-service/src/scripts/timetable_data.json', 'w') as f:
     json.dump(output_data, f, indent=2)
 
 print(f"Generated timetable_data.json with {len(teachers_map)} teachers and {len(offerings_list)} course offerings!")

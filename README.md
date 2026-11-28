@@ -1,98 +1,143 @@
-# RateProf (Campus Feedback System)
+<p align="center">
+  <img src="assets/tiet-logo-full.png" alt="TIET logo" width="260">
+</p>
 
-![TIET Logo](assets/tiet-logo-full.png){ width=260px }
+<h1 align="center">RateProf: Campus Feedback System</h1>
 
-**UCS503 : Software Engineering Project (2026-27 ODD)**  
-**Thapar Institute of Engineering and Technology (TIET), Patiala**  
-**Group / Batch**: 3Q1A / **Team TechNova**
+<p align="center">
+  A verified, anonymous and abuse-resistant faculty feedback platform for Thapar Institute.<br>
+  <b>UCS503 Software Engineering Project (2026-27 ODD)</b> · Thapar Institute of Engineering and Technology, Patiala<br>
+  <b>Team TechNova</b> · Batch 3Q11
+</p>
 
----
-
-## 👥 Team Members
-
-| Name | Roll Number | Email | Contribution Area |
-| :--- | :---: | :--- | :--- |
-| **Krishna Chhabra** | `1024170001` | `kchhabra_be24@thapar.edu` | Backend Microservices, DB Architecture & Concurrency |
-| **Robin Singla** | `1024170017` | `rsingla_be24@thapar.edu` | Auth Microservice, Role Detection & Voting Idempotency |
-| **Haritika** | `1024170015` | `haritika_be24@thapar.edu` | Frontend UI/UX, Review Systems & Faculty Dialogue |
-
----
-
-## 🌐 Live Production Deployments
-
-- **Production Web Application**: [https://www.rateprof.tech](https://www.rateprof.tech) (also [https://rateprof.tech](https://rateprof.tech))
-- **Frontend Backup (Vercel)**: [https://campus-feedback-system.vercel.app](https://campus-feedback-system.vercel.app)
-- **API Gateway (Render)**: [https://campus-feedback-system.onrender.com](https://campus-feedback-system.onrender.com)
-- **Documentation (GitHub Pages)**: [https://kchhabra777.github.io/campus-feedback-system](https://kchhabra777.github.io/campus-feedback-system)
-- **Database**: Serverless PostgreSQL Cluster on Neon Cloud
+<p align="center">
+  <a href="https://www.rateprof.tech"><b>Live app</b></a> ·
+  <a href="https://kchhabra777.github.io/RateProf/"><b>Documentation</b></a> ·
+  <a href="docs/user-guide.md"><b>User guide</b></a> ·
+  <a href="docs/interaction-protocols.md"><b>API reference</b></a> ·
+  <a href="docs/evaluation-report.md"><b>Evaluation report</b></a>
+</p>
 
 ---
 
-## 🚀 Key Features
+## What it is
 
-### 1. 🪐 Gemini AI Review Synthesis & Radial Orbital Timeline
-- **Automated Qualitative Summarization**: Integrates Google Gemini 3.5 Flash via `@google/genai` to analyze all verified student text reviews.
-- **5-Category Evaluation Taxonomy**: Classifies qualitative insights into *Teaching Quality, Grading & Fairness, Approachability, Course Workload,* and *Overall Vibe*.
-- **60 FPS Revolving Visualization**: Interactive planetary orbital timeline with smart reading auto-pause on hover/expand, step rotation, and dynamic glow categories.
-- **In-Memory Caching & Resilient Fallback**: Optimizes LLM latency and guarantees uninterrupted presentation reliability.
+Students at Thapar learn about teachers through WhatsApp groups and word of
+mouth, where nothing is verified. RateProf lets **only verified Thapar
+students** rate **only the teachers who actually taught their batch**.
+Reviews are anonymous to other students but tied to a real account, so they
+can be trusted. Teachers can read the feedback and reply.
 
-### 2. 🔐 Role-Enforced Institutional Authentication & Onboarding
-- **Cryptographic OTP Flow**: Verifies `@thapar.edu` domain ownership with one-time passwords.
-- **Automated Role Detection**: Locks students and faculty into distinct access tiers based on institutional email patterns.
-- **Batch & Branch Eligibility Matching**: Restricts feedback submission to students who were actually enrolled in the instructor's course and batch (e.g. `3Q11`–`3Q15`).
+## Team
 
-### 3. ⏱️ Review Integrity & Cooldown Enforcement
-- **21-Day Cooldown Window**: Enforces temporal cooldowns per student-instructor pair to prevent review spam.
-- **Dual Time-Decay Rating Algorithm**: Computes both overall pedagogical decay and 180-day recent semester ratings ($w_i = \frac{1}{1 + \text{age}/30}$).
-- **Community Tags Sentiment Analytics**: Aggregated positive and constructive faculty tag distribution rendered via clamped horizontal percentage charts.
+| Name | Roll No. | Contribution |
+| :--- | :---: | :--- |
+| **Krishna Chhabra** | 1024170001 | Backend microservices, database design, atomic transactions, concurrency tests, deployment |
+| **Robin Singla** | 1024170017 | OTP authentication, role detection, vote idempotency, course-offering eligibility |
+| **Haritika** | 1024170015 | Frontend UI/UX, onboarding, review form and cooldown UI, faculty reply threads |
 
----
+## Key features
 
-## 📁 Repository Structure
+- **Verified sign-up:** OTP sent to an `@thapar.edu` address; student or faculty role detected from the email.
+- **Eligibility from real timetables:** official timetables parsed into 832 faculty and 2,937 course offerings; a student can only review teachers of their own batch.
+- **Anti-spam cooldown:** one review per student, teacher and course every 21 days, enforced inside a database transaction so parallel requests cannot bypass it.
+- **One vote per user:** a composite unique key makes duplicate votes impossible.
+- **Recency-weighted ratings:** each review weighs $w = 1/(1 + \text{age in days}/30)$, plus a separate current-semester (180-day) rating.
+- **Anonymous to peers:** identity is known to the system for cooldown and eligibility, never shown to other students.
+- **Two-way dialogue:** faculty reply to reviews with a verified badge.
+- **AI summaries:** Google Gemini condenses reviews into teaching, grading, approachability, workload and overall. Can be switched off.
+- **Moderation and admin:** flags, faculty and course management, CR approvals, semester rollover.
+
+## Architecture
 
 ```text
-├── .github/workflows/          # GitHub Actions for automated MkDocs deployment & CI
-├── assets/                     # Logos, stylesheets, and theme overrides
-├── auth-service/               # Authentication, User Profile & Course Offering service (:5001)
-├── feedback-microservice/      # Reviews, Ratings, Community Tags & Gemini AI service (:5000)
-├── gateway/                    # Express.js API Gateway (:8000) reverse proxy
-├── frontend/                   # React 19 + Vite Single Page Application (:5173)
-├── docs/                       # MkDocs documentation source files
-├── journals/                   # Weekly student work logs
-├── Makefile                    # Make automation targets (make dev, make test, make docs)
-├── mkdocs.yml                  # Material for MkDocs theme configuration
-└── pyproject.toml              # Python docs dependencies
+Browser ── React 19 + Vite SPA (hosted on Vercel)
+   │  /api/* rewrites
+   ▼
+API Gateway (Express :8000) ── verifies session, rate limits, security headers
+   ├──► auth-service (:5001)          users, OTP, roles, profiles, courses, support forum, admin
+   └──► feedback-microservice (:5000) reviews, votes, replies, flags, ratings, tags, AI summary
+                    │
+                    ▼
+        PostgreSQL (Neon) via Prisma
 ```
 
----
+Full write-up: [docs/system-architecture.md](docs/system-architecture.md).
 
-## ⚡ Quickstart & Local Setup
+## Deployment
 
-### 1. Prerequisites
-- Node.js `v20+` or `v22+`
-- PostgreSQL or Neon Serverless DB URL
-- Google Gemini API Key (optional, built-in fallback provided)
+| Part | Hosted on |
+| :--- | :--- |
+| Frontend | **Vercel**, custom domain [rateprof.tech](https://www.rateprof.tech) (backup: [campus-feedback-system.vercel.app](https://campus-feedback-system.vercel.app)) |
+| Gateway and services | **AWS EC2**, kept alive and auto-restarted by PM2 |
+| Database | Neon serverless PostgreSQL |
+| Docs | GitHub Pages (MkDocs Material) |
 
-### 2. Configure Environment Variables
-Copy `.env.example` templates to each service:
+Every push to `main` deploys the backend through GitHub Actions
+([deploy-aws.yml](.github/workflows/deploy-aws.yml)); the job fails if any
+service does not come back online. **AI kill switch:** remove
+`GEMINI_API_KEY` from the server environment and redeploy. AI summaries then
+show as unavailable and everything else keeps working.
+
+## Run it locally
+
+**Needs:** Node.js 20+, a PostgreSQL database (or a Neon URL), optionally a Gemini API key.
+
 ```bash
+# 1. Environment files
 cp .env.example .env
 cp auth-service/.env.example auth-service/.env
 cp feedback-microservice/.env.example feedback-microservice/.env
 cp gateway/.env.example gateway/.env
+
+# 2. Install everything
+npm run install:all        # or: make install
+
+# 3. Start all services and the frontend
+npm run dev                # or: make dev
 ```
 
-### 3. Install Dependencies & Launch
-```bash
-# Install root & workspace packages
-npm install
+| Service | URL |
+| :--- | :--- |
+| Frontend | http://localhost:5173 |
+| API gateway | http://localhost:8000 |
+| Feedback service | http://localhost:5000 |
+| Auth service | http://localhost:5001 |
 
-# Start all microservices, API Gateway, and Frontend concurrently
-npm run dev
-# OR: make dev
+**Tests:** `make test` runs the concurrency and atomic-transaction suite
+([results](docs/concurrency-benchmarks.md)).
+
+## Repository layout
+
+```text
+frontend/               React app
+gateway/                API gateway
+auth-service/           Auth, profiles, courses, admin  (+ tests: test-*.js)
+feedback-microservice/  Reviews, votes, ratings, AI summary
+data-pipeline/          Timetable parsers and the raw timetable CSVs
+docs/                   Documentation site source (MkDocs)
+journals/               Weekly work journals, one folder per member
+reports/                Proposal, prototype report and progress report
+.github/workflows/      Backend deploy and docs publishing
 ```
 
-- **Frontend**: `http://localhost:5173`
-- **API Gateway**: `http://localhost:8000`
-- **Feedback Microservice**: `http://localhost:5000`
-- **Auth Microservice**: `http://localhost:5001`
+Every file and folder is described in [MANIFEST.md](MANIFEST.md).
+
+## Documentation
+
+| Document | Link |
+| :--- | :--- |
+| User guide and tutorial | [docs/user-guide.md](docs/user-guide.md) |
+| API reference | [docs/interaction-protocols.md](docs/interaction-protocols.md) |
+| Architecture | [docs/system-architecture.md](docs/system-architecture.md) |
+| Transactions and rating maths | [docs/atomic-transactions.md](docs/atomic-transactions.md) |
+| Concurrency benchmarks | [docs/concurrency-benchmarks.md](docs/concurrency-benchmarks.md) |
+| AI summaries | [docs/ai-insights-synthesis.md](docs/ai-insights-synthesis.md) |
+| Weekly journals | [journals/](journals/) |
+| Project proposal | [reports/project-proposal/main.tex](reports/project-proposal/main.tex) |
+| Progress report | [reports/UCS503_Project_Progress_Report_MOM0817.pdf](reports/UCS503_Project_Progress_Report_MOM0817.pdf) |
+| Evaluation report | [docs/evaluation-report.md](docs/evaluation-report.md) ([PDF](docs/evaluation-report.pdf)) |
+
+## License
+
+[MIT](LICENSE) © 2026 Team TechNova

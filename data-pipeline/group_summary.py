@@ -1,3 +1,6 @@
+import os
+# Run from anywhere: paths below are relative to this folder (data-pipeline/)
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import json
 
 with open('thapar_parsed_offerings.json') as f:

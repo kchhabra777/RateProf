@@ -1,3 +1,6 @@
+import os
+# Run from anywhere: paths below are relative to this folder (data-pipeline/)
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import csv
 import re
 import json
@@ -272,8 +275,8 @@ def parse_sheet(filename, is_year_b=True):
     return results
 
 all_results = []
-all_results.extend(parse_sheet("timetable_3rd_year_b.csv", is_year_b=True))
-all_results.extend(parse_sheet("timetable_raw.csv", is_year_b=False))
+all_results.extend(parse_sheet("timetables/timetable_3rd_year_b.csv", is_year_b=True))
+all_results.extend(parse_sheet("timetables/timetable_raw.csv", is_year_b=False))
 
 # Deduplicate
 unique_map = {}

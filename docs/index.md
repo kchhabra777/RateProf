@@ -4,7 +4,7 @@
 
 **UCS503: Software Engineering Project (2026-27 ODD)**  
 **Thapar Institute of Engineering and Technology (TIET), Patiala**  
-**Group / Batch**: 3Q1A / **Team TechNova**
+**Group / Batch**: 3Q11 / **Team TechNova**
 
 ---
 
@@ -39,9 +39,9 @@
 
 - **Production Web Application**: [https://www.rateprof.tech](https://www.rateprof.tech) (also [https://rateprof.tech](https://rateprof.tech))
 - **Frontend Backup (Vercel)**: [https://campus-feedback-system.vercel.app](https://campus-feedback-system.vercel.app)
-- **API Gateway (Render)**: [https://campus-feedback-system.onrender.com](https://campus-feedback-system.onrender.com)
+- **API Gateway and services**: AWS EC2 (PM2), reached through the site's `/api` routes
 - **Database**: Serverless PostgreSQL Cluster on Neon Cloud
-- **GitHub Repository**: [https://github.com/kchhabra777/campus-feedback-system](https://github.com/kchhabra777/campus-feedback-system)
+- **GitHub Repository**: [https://github.com/kchhabra777/RateProf](https://github.com/kchhabra777/RateProf)
 
 ---
 
@@ -67,8 +67,8 @@ To verify all claims and run the concurrency tests locally:
 
 ```shell
 # 1. Clone the repository
-git clone https://github.com/kchhabra777/campus-feedback-system.git
-cd campus-feedback-system
+git clone https://github.com/kchhabra777/RateProf.git
+cd RateProf
 
 # 2. Run automated atomic transaction and concurrency tests
 make test

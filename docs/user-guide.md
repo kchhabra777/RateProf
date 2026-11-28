@@ -1,7 +1,7 @@
 # User Guide and Tutorial
 
 How to use RateProf at <https://www.rateprof.tech>. For running it on your own
-machine, see the Quickstart in the [README](https://github.com/krishna-chhabra-cse/RateProf#-quickstart--local-setup).
+machine, see the Quickstart in the [README](https://github.com/kchhabra777/RateProf#run-it-locally).
 
 ---
 

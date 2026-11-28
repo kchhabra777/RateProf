@@ -1,5 +1,5 @@
 site_name: "RateProf Documentation (Campus Feedback System)"
-site_url: https://kchhabra777.github.io/campus-feedback-system
+site_url: https://kchhabra777.github.io/RateProf/
 
 plugins:
   - search
@@ -28,14 +28,14 @@ theme:
   logo: assets/tiet-mark.png
   favicon: assets/favicon.png
 
-repo_url: https://github.com/kchhabra777/campus-feedback-system
-repo_name: campus-feedback-system
-copyright: "Copyright &copy; 2026 TechNova (3Q1A) &lt;<code>TIET Patiala</code>&gt;"
+repo_url: https://github.com/kchhabra777/RateProf
+repo_name: RateProf
+copyright: "Copyright &copy; 2026 TechNova (3Q11) &lt;<code>TIET Patiala</code>&gt;"
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/kchhabra777/campus-feedback-system
-      name: Git Repo for Campus Feedback System
+      link: https://github.com/kchhabra777/RateProf
+      name: RateProf on GitHub
 
 extra_css:
   - assets/stylesheets/extra.css

@@ -44,3 +44,12 @@ auth-service/test_db.js
 
 # Private security audit (contains exploit details)
 AUDIT.md
+
+# Local tooling, media and scratch (not part of the project)
+.agents/
+.claude/
+skills-lock.json
+videos/
+scripts/
+submission/
+__pycache__/

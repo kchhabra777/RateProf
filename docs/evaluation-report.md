@@ -2,7 +2,7 @@
 
 **UCS503 Software Engineering, 2026-27 ODD** · Thapar Institute of Engineering and Technology
 **Team TechNova, batch 3Q11:** Krishna Chhabra (1024170001), Robin Singla (1024170017), Haritika (1024170015)
-**Live:** <https://www.rateprof.tech> · **Repo:** <https://github.com/krishna-chhabra-cse/RateProf> · **Docs:** <https://kchhabra777.github.io/RateProf/>
+**Live:** <https://www.rateprof.tech> · **Repo:** <https://github.com/kchhabra777/RateProf> · **Docs:** <https://kchhabra777.github.io/RateProf/>
 
 This report follows the evaluation checklist given in class: documentation
 chores first, then the five criteria (conceptual strength, contractual
@@ -16,17 +16,17 @@ deployment, as asked for projects hosted on Vercel.
 
 | Item | Where | Status |
 | :--- | :--- | :---: |
-| README | [`README.md`](https://github.com/krishna-chhabra-cse/RateProf/blob/main/README.md): team, features, structure, quickstart | Done |
-| MANIFEST | [`MANIFEST.md`](https://github.com/krishna-chhabra-cse/RateProf/blob/main/MANIFEST.md): every top-level file and folder and what it is for | Done |
-| LICENCE | [`LICENSE`](https://github.com/krishna-chhabra-cse/RateProf/blob/main/LICENSE): MIT | Done |
-| Guide / usage (install) | [README → Quickstart & Local Setup](https://github.com/krishna-chhabra-cse/RateProf#-quickstart--local-setup) | Done |
-| Tutorial | [`docs/user-guide.md`](https://github.com/krishna-chhabra-cse/RateProf/blob/main/docs/user-guide.md): step-by-step for students, faculty and admins | Done |
-| API reference | [`docs/interaction-protocols.md`](https://github.com/krishna-chhabra-cse/RateProf/blob/main/docs/interaction-protocols.md): route matrix and auth protocol | Done |
-| Blog / journal | [`journals/`](https://github.com/krishna-chhabra-cse/RateProf/tree/main/journals): weekly logs, one folder per member (13 weekly entries) | Done |
+| README | [`README.md`](https://github.com/kchhabra777/RateProf/blob/main/README.md): team, features, structure, quickstart | Done |
+| MANIFEST | [`MANIFEST.md`](https://github.com/kchhabra777/RateProf/blob/main/MANIFEST.md): every top-level file and folder and what it is for | Done |
+| LICENCE | [`LICENSE`](https://github.com/kchhabra777/RateProf/blob/main/LICENSE): MIT | Done |
+| Guide / usage (install) | [README → Run it locally](https://github.com/kchhabra777/RateProf#run-it-locally) | Done |
+| Tutorial | [`docs/user-guide.md`](https://github.com/kchhabra777/RateProf/blob/main/docs/user-guide.md): step-by-step for students, faculty and admins | Done |
+| API reference | [`docs/interaction-protocols.md`](https://github.com/kchhabra777/RateProf/blob/main/docs/interaction-protocols.md): route matrix and auth protocol | Done |
+| Blog / journal | [`journals/`](https://github.com/kchhabra777/RateProf/tree/main/journals): weekly logs, one folder per member (13 weekly entries) | Done |
 | Documentation site | MkDocs Material, built by GitHub Actions: <https://kchhabra777.github.io/RateProf/> | Live |
-| Academic: proposal | [`project-proposal/main.tex`](https://github.com/krishna-chhabra-cse/RateProf/blob/main/project-proposal/main.tex) (LaTeX source) | Source only |
-| Academic: progress report | [`UCS503_Project_Progress_Report_MOM0817.pdf`](https://github.com/krishna-chhabra-cse/RateProf/blob/main/UCS503_Project_Progress_Report_MOM0817.pdf) | Done |
-| Academic: submission | This report ([md](https://github.com/krishna-chhabra-cse/RateProf/blob/main/docs/evaluation-report.md) / [pdf](https://github.com/krishna-chhabra-cse/RateProf/blob/main/docs/evaluation-report.pdf)) | Done |
+| Academic: proposal | [`reports/project-proposal/main.tex`](https://github.com/kchhabra777/RateProf/blob/main/reports/project-proposal/main.tex) (LaTeX source) | Source only |
+| Academic: progress report | [`reports/UCS503_Project_Progress_Report_MOM0817.pdf`](https://github.com/kchhabra777/RateProf/blob/main/reports/UCS503_Project_Progress_Report_MOM0817.pdf) | Done |
+| Academic: submission | This report ([md](https://github.com/kchhabra777/RateProf/blob/main/docs/evaluation-report.md) / [pdf](https://github.com/kchhabra777/RateProf/blob/main/docs/evaluation-report.pdf)) | Done |
 
 Supporting design documents in `docs/`: system architecture, atomic
 transactions and the rating maths, concurrency benchmarks, AI summary design,
@@ -45,7 +45,7 @@ have the same flaw at scale: no proof that a reviewer was ever in the class.
 **Grounded in real institutional data, not mock data.**
 
 - We parsed the official year-wise timetables (1st–4th year and PG, 10 CSV
-  files) with `parse_all_thapar_timetables.py` into **832 faculty and 2,937
+  files) with `data-pipeline/parse_all_thapar_timetables.py` into **832 faculty and 2,937
   course offerings**, each mapped to teacher, course code, batch and
   L/T/P type.
 - Roll-number prefixes (1026 → 1st year … 1023 → 4th year) and Thapar's

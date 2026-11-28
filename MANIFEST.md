@@ -10,7 +10,7 @@ What each top-level file and folder in this repository is for.
 | `gateway/` | Express API gateway (port 8000). Verifies sessions, rate limits, forwards to services. |
 | `auth-service/` | Users, OTP login, roles, student/teacher profiles, course offerings, support forum, admin (port 5001 locally, 6001 on EC2). |
 | `auth-service/prisma/` | Database schema and migrations for the auth service. |
-| `auth-service/src/scripts/` | One-off data scripts: timetable seeding, electives, batch fixes. |
+| `auth-service/src/scripts/` | Data scripts: timetable seeding, electives, batch and teacher updates. |
 | `auth-service/test-*.js` | Concurrency, roles, cohort and end-to-end test scripts. |
 | `feedback-microservice/` | Reviews, votes, replies, flags, ratings, community tags, Gemini summaries (port 5000 locally, 6002 on EC2). |
 
@@ -18,9 +18,11 @@ What each top-level file and folder in this repository is for.
 
 | Path | Purpose |
 | :--- | :--- |
-| `parse_thapar_timetable.py`, `parse_all_thapar_timetables.py` | Parse official Thapar timetables into teacher–course–batch offerings. |
-| `generate_seed_json.py`, `group_summary.py` | Turn parsed timetables into seed data; summarise batches. |
-| `timetable_*.csv`, `thapar_parsed_offerings.json` | Raw timetable exports and parsed output. |
+| `data-pipeline/parse_all_thapar_timetables.py` | Parses all official Thapar timetables into teacher–course–batch offerings and writes the seed data into `auth-service/src/scripts/`. Run with `python data-pipeline/parse_all_thapar_timetables.py`. |
+| `data-pipeline/parse_thapar_timetable.py` | Earlier single-year parser. |
+| `data-pipeline/generate_seed_json.py`, `data-pipeline/group_summary.py` | Turn parsed timetables into seed data; summarise batches. |
+| `data-pipeline/timetables/` | Raw timetable CSV exports (1st–4th year, PG). |
+| `data-pipeline/thapar_parsed_offerings.json` | Parsed offerings output. |
 
 ## Build, deploy and tooling
 
@@ -32,7 +34,6 @@ What each top-level file and folder in this repository is for.
 | `deploy-aws.sh` | Runs on EC2: writes `.env` from secrets, installs, starts services with PM2, health check. |
 | `.github/workflows/deploy-aws.yml` | Deploys the backend to EC2 on every push to `main`. |
 | `.github/workflows/mkdocs.yml` | Builds and publishes the documentation site. |
-| `render.yaml` | Earlier Render deployment (replaced by AWS EC2). |
 | `.env.example` | Template for local environment variables. Real `.env` files are never committed. |
 
 ## Documentation
@@ -45,6 +46,6 @@ What each top-level file and folder in this repository is for.
 | `docs/` | MkDocs source: architecture, API reference, maths, benchmarks, user guide, evaluation report. |
 | `mkdocs.yml`, `pyproject.toml` | Docs site configuration and Python dependencies. |
 | `journals/` | Weekly work journals, one folder per team member. |
-| `project-proposal/`, `project-report-prototype-stage/` | LaTeX sources of the academic reports. |
-| `UCS503_Project_Progress_Report_MOM0817.pdf` | Progress report. |
+| `reports/project-proposal/`, `reports/project-report-prototype-stage/` | LaTeX sources of the proposal and prototype report. |
+| `reports/UCS503_Project_Progress_Report_MOM0817.pdf` | Progress report. |
 | `assets/` | Logos and stylesheet overrides. |
