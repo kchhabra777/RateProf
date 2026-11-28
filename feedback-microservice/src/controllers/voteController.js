@@ -1,3 +1,4 @@
+import { toPositiveInt } from "../lib/validate.js";
 import { voteReview as voteReviewService } from "../services/voteService.js";
 import prisma from "../lib/prisma.js";
 
@@ -6,13 +7,14 @@ export const voteReview = async (req, res) => {
         const { id } = req.params;
         const { vote } = req.body;
 
-        if (!vote || !["UP", "DOWN"].includes(vote.type)) {
+        if (!vote || typeof vote !== "object" || !["UP", "DOWN"].includes(vote.type)) {
             return res.status(400).json({
                 error: "Vote must be UP or DOWN"
             });
         }
 
-        const reviewId = Number(id);
+        const reviewId = toPositiveInt(id);
+        if (!reviewId) return res.status(400).json({ error: "Invalid review id." });
 
         // Voter is the gateway-verified user; any user ID in the body is ignored
         const result = await voteReviewService({

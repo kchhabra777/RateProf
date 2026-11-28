@@ -45,6 +45,7 @@ What each top-level file and folder in this repository is for.
 | `MANIFEST.md` | This file. |
 | `docs/` | MkDocs source: architecture, API reference, maths, benchmarks, user guide, evaluation report. |
 | `mkdocs.yml`, `pyproject.toml` | Docs site configuration and Python dependencies. |
+| `docs/generate_openapi.py` | Generates `frontend/public/openapi.json`, served at https://www.rateprof.tech/openapi.json. |
 | `docs/vercel.json`, `docs/frontend/vercel.json` | Copied into the `gh-pages` docs branch so Vercel skips building it. |
 | `journals/` | Weekly work journals, one folder per team member. |
 | `reports/project-proposal/`, `reports/project-report-prototype-stage/` | LaTeX sources of the proposal and prototype report. |
