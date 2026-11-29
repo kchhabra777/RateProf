@@ -12,7 +12,7 @@ import { setupServiceWorker } from './pwa';
 
 setupServiceWorker();
 
-const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || 'pk_test_bWFueS1saW9uZmlzaC03NDE3LmNsZXJrLmFjY291bnRzLmRldiQ';
+const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || 'pk_live_Y2xlcmsucmF0ZXByb2YudGVjaCQ';
 
 const CLERK_LOCALIZATION = {
   signIn: {
