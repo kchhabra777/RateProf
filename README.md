@@ -72,6 +72,7 @@ Full write-up: [docs/system-architecture.md](docs/system-architecture.md).
 | Frontend | **Vercel**, custom domain [rateprof.tech](https://www.rateprof.tech) (backup: [campus-feedback-system.vercel.app](https://campus-feedback-system.vercel.app)) |
 | Gateway and services | **AWS EC2**, kept alive and auto-restarted by PM2, behind **Caddy** (HTTPS with a Let's Encrypt certificate at `api.rateprof.tech`; the gateway itself only listens inside the server) |
 | Database | Neon serverless PostgreSQL |
+| Secondary API deployment | **Render** (free tier): [campus-feedback-system.onrender.com/health](https://campus-feedback-system.onrender.com/health). Same code, deployed from `main`; sleeps when idle, so the first request can take about 30 s |
 | Docs | GitHub Pages (MkDocs Material) |
 
 Every push to `main` deploys the backend through GitHub Actions
