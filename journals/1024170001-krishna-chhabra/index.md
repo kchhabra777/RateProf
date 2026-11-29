@@ -1,15 +1,19 @@
-# Work Journal: Krishna Chhabra
+# Krishna’s Journal
 
-**Name**: Krishna Chhabra  
-**Roll Number**: `1024170001`  
-**Group / Batch**: 3Q1A / TechNova  
-**Role**: Backend Microservices Architecture, Database Relational Design, Concurrency Benchmarking & Deployment Lead
+Roll No. 1024170001
+Name: Krishna Chhabra
 
----
-
-## 📌 Weekly Logs Index
-
-- [Week 1: Relational PostgreSQL Schema & Dual Microservice Prisma Models](w1-database-crud.md)
-- [Week 2: Reverse Proxy API Gateway & Formulated REST Contracts](w2-api-gateway.md)
-- [Week 3: Serialized ACID Transactions & High-Volume Concurrency Benchmark](w3-concurrency-testing.md)
-- [Week 4: Cloud Container Deployment, Reverse Proxy Tuning & 24/7 Keep-Alive](w4-live-deployment.md)
++  [W1 : Duplicate reviews from parallel
+   submissions](./w1-cooldown-race.md)
++  [W2 : Mixed content after moving the API to
+   EC2](./w2-mixed-content.md)
++  [W3 : Malformed JSON hangs the auth service
+   (504)](./w3-malformed-json-504.md)
++  [W4 : Admin dashboard freezes on 832 rating
+   calls](./w4-admin-dashboard-freeze.md)
++  [W5 : Services trusted identity headers sent by
+   clients](./w5-spoofed-identity-headers.md)
++  [W6 : Caddy apt key unreadable during HTTPS
+   setup](./w6-https-caddy-key.md)
++  [W7 : Gemini summary request hangs for over a
+   minute](./w7-gemini-timeout.md)

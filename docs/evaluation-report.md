@@ -23,7 +23,7 @@ deployment, as asked for projects hosted on Vercel.
 | Tutorial | [`docs/user-guide.md`](https://github.com/kchhabra777/RateProf/blob/main/docs/user-guide.md): step-by-step for students, faculty and admins | Done |
 | API reference | [`docs/interaction-protocols.md`](https://github.com/kchhabra777/RateProf/blob/main/docs/interaction-protocols.md): route matrix and auth protocol | Done |
 | OpenAPI 3 spec | <https://www.rateprof.tech/openapi.json>: 71 operations with auth, roles, limits and example bodies, for automated tests | Live |
-| Blog / journal | [`journals/`](https://github.com/kchhabra777/RateProf/tree/main/journals): weekly logs, one folder per member (13 weekly entries) | Done |
+| Blog / journal | [`journals/`](https://github.com/kchhabra777/RateProf/tree/main/journals): one folder per member, 15 weekly entries in the course's ticket-resolution format (error, context, observation, solution, why) | Done |
 | Documentation site | MkDocs Material, built by GitHub Actions: <https://kchhabra777.github.io/RateProf/> | Live |
 | Academic: proposal | [`reports/project-proposal/main.tex`](https://github.com/kchhabra777/RateProf/blob/main/reports/project-proposal/main.tex) (LaTeX source) | Source only |
 | Academic: progress report | [`reports/UCS503_Project_Progress_Report_MOM0817.pdf`](https://github.com/kchhabra777/RateProf/blob/main/reports/UCS503_Project_Progress_Report_MOM0817.pdf) | Done |

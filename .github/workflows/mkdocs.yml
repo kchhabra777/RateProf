@@ -40,6 +40,7 @@ jobs:
           pymdown-extensions
       - run: |
           cp -r assets docs/assets
+          cp -r journals docs/journals
           mkdir -p docs/javascript
           echo 'document.addEventListener("DOMContentLoaded", function() { renderMathInElement(document.body, { delimiters: [ {left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false} ] }); });' > docs/javascript/arithmatex.js
       - run: mkdocs gh-deploy --force

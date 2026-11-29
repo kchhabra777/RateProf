@@ -1,14 +1,13 @@
-# Work Journal: Haritika
+# Haritika’s Journal
 
-**Name**: Haritika  
-**Roll Number**: `1024170015`  
-**Group / Batch**: 3Q1A / TechNova  
-**Role**: Frontend UI/UX Engineering, Review Flow Design, Transparency Display & Faculty Dialogue Systems
+Roll No. 1024170015
+Name: Haritika
 
----
-
-## 📌 Weekly Logs Index
-
-- [Week 1: Responsive UI Components, Thapar Branding & Student/Faculty Onboarding](w1-ui-onboarding.md)
-- [Week 2: Review Form Modal, Star Ratings & 21-Day Cooldown Visual Badge](w2-review-modal.md)
-- [Week 3: Discussion Threads, Faculty Constructive Reply UI & Transparent Attribution](w3-faculty-dialogue.md)
++  [W1 : First API calls go out without a session
+   token](./w1-token-race-on-mount.md)
++  [W2 : Student names visible on review
+   replies](./w2-reply-anonymity.md)
++  [W3 : Onboarding page crashes with a
+   ReferenceError](./w3-onboarding-reference-error.md)
++  [W4 : Shared teacher profile links show a JSON
+   error](./w4-public-profile-json-error.md)
