@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { ModalBackdrop } from './ModalBackdrop';
 import { 
   X, Copy, Check, Share2, ExternalLink, MessageCircle, Globe, Send, Sparkles 
 } from 'lucide-react';
@@ -66,7 +67,7 @@ export const ShareProfileModal = ({ teacher, isOpen, onClose }) => {
   const initials = teacherInitials(teacher);
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <ModalBackdrop onClick={onClose}>
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="share-profile-title" className="modal-content" onClick={(e) => e.stopPropagation()}>
         
         <div className="modal-header">
@@ -294,7 +295,7 @@ export const ShareProfileModal = ({ teacher, isOpen, onClose }) => {
           </div>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 };
 export default ShareProfileModal;

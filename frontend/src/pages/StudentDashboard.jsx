@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, Suspense, lazy } from 'react';
+import { ModalBackdrop } from '../components/ModalBackdrop';
 import { useAuth } from '../context/AuthContext';
 import { api, OFFICIAL_ELECTIVES, getElectiveName, isFreeElective } from '../api/client';
 import { TeacherCard } from '../components/TeacherCard';
@@ -1613,7 +1614,7 @@ export const StudentDashboard = ({ onGoHome }) => {
 
       {/* Change Batch & Section Modal */}
       {isChangeBatchOpen && (
-        <div className="modal-backdrop" style={{ zIndex: 9999 }} onClick={() => { if (!updatingBatch) setIsChangeBatchOpen(false); }}>
+        <ModalBackdrop style={{ zIndex: 9999 }} onClick={() => { if (!updatingBatch) setIsChangeBatchOpen(false); }}>
           <div
             ref={batchModalRef}
             role="dialog"
@@ -1734,12 +1735,12 @@ export const StudentDashboard = ({ onGoHome }) => {
               </div>
             </form>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {/* Change Elective Course Modal */}
       {isElectiveModalOpen && (
-        <div className="modal-backdrop" style={{ zIndex: 9999 }} onClick={() => setIsElectiveModalOpen(false)}>
+        <ModalBackdrop style={{ zIndex: 9999 }} onClick={() => setIsElectiveModalOpen(false)}>
           <div
             ref={electiveModalRef}
             role="dialog"
@@ -1827,7 +1828,7 @@ export const StudentDashboard = ({ onGoHome }) => {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {/* Suggest Teacher Name Modal */}

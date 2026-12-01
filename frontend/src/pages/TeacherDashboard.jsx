@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ModalBackdrop } from '../components/ModalBackdrop';
 import { useAuth } from '../context/AuthContext';
 import { api, ALLOWED_BATCHES, ALLOWED_BRANCHES, ALLOWED_ACADEMIC_YEARS } from '../api/client';
 import { ReviewCard } from '../components/ReviewCard';
@@ -379,7 +380,7 @@ export const TeacherDashboard = ({ onGoHome }) => {
 
       {/* Add Course Offering Modal */}
       {showAddCourse && (
-        <div className="modal-backdrop">
+        <ModalBackdrop>
           <div className="modal-content">
             <div className="modal-header">
               <div>
@@ -488,12 +489,12 @@ export const TeacherDashboard = ({ onGoHome }) => {
               </div>
             </form>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {/* Edit Course Offering Modal */}
       {editingOffering && (
-        <div className="modal-backdrop">
+        <ModalBackdrop>
           <div className="modal-content">
             <div className="modal-header">
               <div>
@@ -600,7 +601,7 @@ export const TeacherDashboard = ({ onGoHome }) => {
               </div>
             </form>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </div>
   );

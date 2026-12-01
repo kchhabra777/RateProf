@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { ModalBackdrop } from './ModalBackdrop';
 import { api } from '../api/client';
 import { useModalA11y } from '../hooks/useModalA11y';
 import { 
@@ -206,7 +207,7 @@ const SuggestTeacherModalDialog = ({ teacher, onClose, isCR = false, studentBatc
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <ModalBackdrop onClick={onClose}>
       <div
         ref={dialogRef}
         role="dialog"
@@ -1052,7 +1053,7 @@ const SuggestTeacherModalDialog = ({ teacher, onClose, isCR = false, studentBatc
           </form>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 };
 

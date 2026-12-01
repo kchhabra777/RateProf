@@ -946,8 +946,11 @@ h1, h2, h3, h4, h5, h6 {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+/* No `forwards`: the end state (opacity 1, no offset) is the element's normal state anyway.
+   Keeping the final transform would make .fade-in the containing block for every
+   position:fixed descendant, so modals inside it centred on the whole page, off-screen. */
 .fade-in {
-  animation: fadeSlideIn 0.25s ease forwards;
+  animation: fadeSlideIn 0.25s ease;
 }
 
 /* Admin stat boxes */

@@ -1,4 +1,5 @@
 import { getTagTheme } from '../lib/tagTheme';
+import { ModalBackdrop } from './ModalBackdrop';
 import React, { useState, useEffect, useRef } from 'react';
 import { EmojiRatingSlider } from './EmojiRatingSlider';
 import { X, CheckCircle, AlertCircle, Clock } from 'lucide-react';
@@ -136,7 +137,7 @@ export const WriteReviewModal = ({ teacher, onClose, onSuccess }) => {
   };
 
   return (
-    <div className="modal-backdrop">
+    <ModalBackdrop>
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="write-review-title" className="modal-content">
         <div className="modal-header">
           <div>
@@ -281,6 +282,6 @@ export const WriteReviewModal = ({ teacher, onClose, onSuccess }) => {
           </div>
         </form>
       </div>
-    </div>
+    </ModalBackdrop>
   );
 };
