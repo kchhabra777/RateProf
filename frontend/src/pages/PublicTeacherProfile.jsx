@@ -244,8 +244,8 @@ export function PublicTeacherProfile({ teacherId, onBack, onLoginClick }) {
             <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.05em' }}>
               Overall Score
             </div>
-            <div style={{ fontSize: '36px', fontWeight: 800, color: 'var(--primary)', margin: '4px 0' }}>
-              {ratings?.totalReviews > 0 && ratings?.overallRating ? Number(ratings.overallRating).toFixed(1) : '–'}
+            <div style={{ fontSize: '36px', fontWeight: 800, color: ratings?.totalReviews > 0 && ratings?.overallRating ? 'var(--star-gold)' : 'var(--text-muted)', margin: '4px 0' }}>
+              {ratings?.totalReviews > 0 && ratings?.overallRating ? Number(ratings.overallRating).toFixed(1) : '—'}
             </div>
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '4px' }}>
               <StarRating rating={ratings?.totalReviews > 0 ? Math.round(ratings.overallRating || 0) : 0} readOnly size={16} />

@@ -15,7 +15,13 @@ export const AuthPage = () => {
     <>
       {/* Responsive Styles */}
       <style>{`
+        /* The auth screens are intentionally light-styled in both themes.
+           --auth-accent is the single source for the auth red (Clerk gets the same literal). */
         .auth-split-container {
+          --auth-accent: #b91c1c;
+          --auth-accent-hover: #991b1b;
+          color-scheme: light;
+          background: #ffffff;
           display: flex;
           height: 100vh;
           max-height: 100vh;
@@ -83,6 +89,32 @@ export const AuthPage = () => {
           background: radial-gradient(circle, rgba(239,68,68,0.03) 0%, transparent 70%);
           border-radius: 50%;
           pointer-events: none;
+        }
+
+        /* Text links and back links: hover + keyboard focus states */
+        .auth-link:hover,
+        .auth-link:focus-visible {
+          text-decoration: underline !important;
+        }
+        .auth-back-link:hover,
+        .auth-back-link:focus-visible {
+          color: var(--auth-accent) !important;
+        }
+        .auth-btn-primary:not(:disabled):hover {
+          background: var(--auth-accent-hover) !important;
+          transform: translateY(-1px);
+        }
+        .auth-split-container button:focus-visible {
+          outline: 2px solid var(--auth-accent);
+          outline-offset: 2px;
+          border-radius: 4px;
+        }
+        .auth-split-container .auth-btn-primary:focus-visible {
+          border-radius: 8px;
+        }
+        .auth-split-container .auth-input:focus {
+          border-color: var(--auth-accent) !important;
+          box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.18) !important;
         }
 
         /* Mobile responsive */
@@ -153,7 +185,7 @@ export const AuthPage = () => {
                   borderRadius: '16px',
                   fontSize: '11.5px',
                   fontWeight: 600,
-                  color: '#b91c1c',
+                  color: 'var(--auth-accent)',
                 }}>
                   <GraduationCap size={13} />
                   Built by TIET students
@@ -199,7 +231,7 @@ export const AuthPage = () => {
                       logoImageUrl: '/rateprof-mark.svg',
                     },
                     variables: {
-                      colorPrimary: '#b91c1c',
+                      colorPrimary: '#b91c1c', // keep in sync with --auth-accent
                       colorText: '#0f172a',
                       fontFamily: '"Plus Jakarta Sans", sans-serif',
                     },
@@ -230,11 +262,12 @@ export const AuthPage = () => {
                 }}>
                   <button
                     type="button"
+                    className="auth-link"
                     onClick={() => setAuthMode('forgot-password')}
                     style={{
                       background: 'none',
                       border: 'none',
-                      color: '#b91c1c',
+                      color: 'var(--auth-accent)',
                       fontWeight: 700,
                       cursor: 'pointer',
                       fontSize: '12px',
@@ -242,8 +275,6 @@ export const AuthPage = () => {
                       padding: 0,
                       textDecoration: 'none',
                     }}
-                    onMouseEnter={(e) => e.target.style.textDecoration = 'underline'}
-                    onMouseLeave={(e) => e.target.style.textDecoration = 'none'}
                   >
                     Forgot Password?
                   </button>
@@ -252,11 +283,12 @@ export const AuthPage = () => {
                     New to portal?{' '}
                     <button
                       type="button"
-                      onClick={() => setAuthMode('signup')}
+                      className="auth-link"
+                    onClick={() => setAuthMode('signup')}
                       style={{
                         background: 'none',
                         border: 'none',
-                        color: '#b91c1c',
+                        color: 'var(--auth-accent)',
                         fontWeight: 700,
                         cursor: 'pointer',
                         fontSize: '12px',
@@ -264,8 +296,6 @@ export const AuthPage = () => {
                         padding: 0,
                         textDecoration: 'none',
                       }}
-                      onMouseEnter={(e) => e.target.style.textDecoration = 'underline'}
-                      onMouseLeave={(e) => e.target.style.textDecoration = 'none'}
                     >
                       Sign Up
                     </button>

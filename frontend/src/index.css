@@ -150,7 +150,7 @@
 
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-muted: #5b6577;
   --text-inverse: #ffffff;
 
   /* Brand Accents (Thapar Crimson & Modern Slate) */
@@ -197,7 +197,7 @@
 
   --text-primary: #fafafa;
   --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  --text-muted: #8b8b94;
   --text-inverse: #09090b;
 
   --primary: #ef4444;
@@ -255,6 +255,20 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+/* Tailwind preflight isn't loaded, so form controls would otherwise fall back to the UA font
+   (13.33px Arial). Make them inherit the page typography. */
+button, input, select, textarea, optgroup {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+/* Visible keyboard focus for every interactive element */
+:where(a, button, [role=button], [tabindex], input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 body {
@@ -400,16 +414,17 @@ h1, h2, h3, h4, h5, h6 {
     justify-content: center;
   }
   
-  .btn-sm {
+  .btn-sm,
+  .btn-icon {
     width: auto;
   }
-  
+
   .mobile-full-width {
     width: 100% !important;
   }
 
-  /* Make sure the badge text is truncated on small screens */
-  .badge-student, .badge-teacher {
+  /* Make sure the navbar badge text is truncated on small screens */
+  .navbar .badge-student, .navbar .badge-teacher {
     max-width: 140px;
     white-space: nowrap;
     overflow: hidden;
@@ -491,6 +506,14 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: var(--radius-sm);
 }
 
+/* Icon-only buttons (close, copy...) keep their natural size, even under the mobile
+   full-width .btn rule */
+.btn-icon {
+  width: auto;
+  flex: 0 0 auto;
+  padding: 8px;
+}
+
 /* Form Controls */
 .form-group {
   display: flex;
@@ -520,7 +543,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .form-input:focus, .form-select:focus, .form-textarea:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
 .form-textarea {
@@ -674,7 +697,7 @@ h1, h2, h3, h4, h5, h6 {
 
 [data-theme='dark'] .reply-teacher-bg {
   border-left: 3px solid var(--primary) !important;
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(30, 41, 59, 1) 100%) !important;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, var(--bg-card-subtle) 100%) !important;
 }
 
 .reply-admin-bg {
@@ -684,23 +707,31 @@ h1, h2, h3, h4, h5, h6 {
 
 [data-theme='dark'] .reply-admin-bg {
   border-left: 3px solid #94a3b8 !important;
-  background: linear-gradient(135deg, rgba(71, 85, 105, 0.2) 0%, rgba(30, 41, 59, 1) 100%) !important;
+  background: linear-gradient(135deg, rgba(161, 161, 170, 0.1) 0%, var(--bg-card-subtle) 100%) !important;
 }
 
 
 .reply-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
   margin-bottom: 4px;
   font-weight: 600;
   color: var(--text-secondary);
 }
 
+.reply-meta .badge {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Admin Layout */
 .admin-layout {
   display: flex;
-  min-height: calc(100vh - 68px);
+  min-height: calc(100vh - var(--navbar-h, 68px));
   width: 100%;
 }
 
@@ -713,6 +744,12 @@ h1, h2, h3, h4, h5, h6 {
   flex-direction: column;
   gap: 8px;
   flex-shrink: 0;
+  /* Keep the nav in view while long admin pages scroll */
+  position: sticky;
+  top: var(--navbar-h, 68px);
+  align-self: flex-start;
+  height: calc(100vh - var(--navbar-h, 68px));
+  overflow-y: auto;
 }
 
 .admin-nav-item {
@@ -765,6 +802,13 @@ h1, h2, h3, h4, h5, h6 {
     border-bottom: 1px solid var(--border-light);
     padding: 12px 16px;
     -webkit-overflow-scrolling: touch;
+    /* Horizontal tab strip that sticks under the navbar */
+    position: sticky;
+    top: var(--navbar-h, 68px);
+    z-index: 5;
+    height: auto;
+    align-self: stretch;
+    overflow-y: hidden;
   }
   
   .admin-sidebar::-webkit-scrollbar {
@@ -789,13 +833,13 @@ h1, h2, h3, h4, h5, h6 {
 /* Grid Layouts */
 .grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 20px;
 }
 
 .grid-3 {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -887,6 +931,11 @@ h1, h2, h3, h4, h5, h6 {
   color: #6ee7b7;
   border-color: #065f46;
 }
+[data-theme="dark"] .alert-info {
+  background-color: #0c1a33;
+  color: #93c5fd;
+  border-color: #1e3a8a;
+}
 [data-theme="dark"] .thapar-auth-header {
   background: var(--bg-card);
   border-color: var(--border-light);
@@ -949,105 +998,11 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary);
 }
 
-.reply-teacher-bg {
-  border-left: 3px solid var(--primary) !important;
-  background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%) !important;
-}
-
-[data-theme='dark'] .reply-teacher-bg {
-  border-left: 3px solid var(--primary) !important;
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(30, 41, 59, 1) 100%) !important;
-}
-
-.reply-admin-bg {
-  border-left: 3px solid #2d3748 !important;
-  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%) !important;
-}
-
-[data-theme='dark'] .reply-admin-bg {
-  border-left: 3px solid #94a3b8 !important;
-  background: linear-gradient(135deg, rgba(71, 85, 105, 0.2) 0%, rgba(30, 41, 59, 1) 100%) !important;
-}
-
-
-.reply-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-/* Admin Layout */
-.admin-layout {
-  display: flex;
-  min-height: calc(100vh - 68px);
-  width: 100%;
-}
-
-.admin-sidebar {
-  width: 240px;
-  background-color: var(--bg-card);
-  border-right: 1px solid var(--border-light);
-  padding: 24px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.admin-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.15s ease;
-  background: transparent;
-  border: none;
-  width: 100%;
-  text-align: left;
-}
-
-.admin-nav-item:hover {
-  background-color: var(--bg-card-subtle);
-  color: var(--text-primary);
-}
-
-.admin-nav-item.active {
-  background-color: var(--primary);
-  color: #fff;
-}
-
-.admin-main {
-  flex: 1;
-  padding: 32px 40px;
-  max-width: var(--page-max-width);
-  margin: 0 auto;
-}
-
-/* Grid Layouts */
-.grid-2 {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 20px;
-}
-
-.grid-3 {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
-  gap: 16px;
-}
-
 /* Page width: 1200px on laptops, wider on large monitors so the side margins don't swallow
    the screen (the faculty grid then fits 4 cards per row) */
 :root {
   --page-max-width: 1200px;
+  --navbar-h: 68px;
 }
 
 @media (min-width: 1600px) {
@@ -1056,109 +1011,64 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-@media (max-width: 768px) {
-  .grid-2, .grid-3 {
-    grid-template-columns: 1fr;
-  }
+/* Admin pages: let the header span the full width so the logo lines up with the
+   flush-left admin sidebar instead of sitting in a centred container */
+.navbar-inner--fluid,
+.app-container:has(.admin-layout) .navbar-inner {
+  max-width: none;
+  padding-left: 24px;
+  padding-right: 24px;
 }
 
-/* Dark mode overrides for hardcoded white backgrounds */
-[data-theme="dark"] .modal-content {
-  background: var(--bg-card);
-}
-[data-theme="dark"] .navbar {
+/* Data tables (admin) */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   background-color: var(--bg-card);
-}
-[data-theme="dark"] .form-input,
-[data-theme="dark"] .form-select,
-[data-theme="dark"] .form-textarea {
-  background-color: var(--bg-card-subtle);
-  border-color: var(--border-light);
-  color: var(--text-primary);
-}
-[data-theme="dark"] .btn-secondary {
-  background-color: var(--bg-card-subtle);
-  color: var(--text-primary);
-  border-color: var(--border-light);
-}
-[data-theme="dark"] .btn-secondary:hover {
-  background-color: var(--border-light);
-}
-[data-theme="dark"] .alert-error {
-  background-color: #450a0a;
-  color: #fca5a5;
-  border-color: #7f1d1d;
-}
-[data-theme="dark"] .alert-success {
-  background-color: #052e16;
-  color: #6ee7b7;
-  border-color: #065f46;
-}
-[data-theme="dark"] .thapar-auth-header {
-  background: var(--bg-card);
-  border-color: var(--border-light);
-}
-
-/* Fade-in animation for page transitions */
-@keyframes fadeSlideIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.fade-in {
-  animation: fadeSlideIn 0.25s ease forwards;
-}
-
-/* Admin stat boxes */
-.stat-box {
-  background: var(--bg-card-subtle);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
-  padding: 16px 20px;
-}
-.stat-label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-  font-weight: 600;
-  margin-bottom: 6px;
-}
-.stat-value {
-  font-size: 28px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-primary);
-}
-.teacher-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
 }
 
-/* Dark mode toggle button */
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-light);
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.theme-toggle:hover {
-  background-color: var(--bg-card-subtle);
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
   color: var(--text-primary);
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 12px 16px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.admin-table thead th {
+  background-color: var(--bg-card-subtle);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-table tbody tr:hover td {
+  background-color: var(--bg-card-subtle);
 }
 
 /* Spin animation for loading spinners */
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+.spin-animation {
+  animation: spin 0.8s linear infinite;
 }
 
 /* Mobile Nav Display Logic: tab bar above the phone breakpoint, bottom nav below it */
@@ -2183,4 +2093,25 @@ button.student-profile-stat:hover {
 .teacher-initial-tile span[data-count="2"] {
   font-size: 38cqw;
   letter-spacing: -0.01em;
+}
+
+/* Respect the OS "reduce motion" setting for CSS animations and transitions
+   (marquee, border beam, page fade, pulse/ping); loading spinners are exempted below */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Loading spinners are feedback, not decoration: keep them turning (slowly) */
+  [style*="animation: spin"],
+  .spin-animation,
+  .animate-spin {
+    animation-duration: 1.2s !important;
+    animation-iteration-count: infinite !important;
+  }
 }

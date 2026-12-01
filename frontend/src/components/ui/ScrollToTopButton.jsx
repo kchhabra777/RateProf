@@ -3,6 +3,18 @@ import { ArrowUp } from 'lucide-react';
 
 export function ScrollToTopButton() {
   const [visible, setVisible] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  // Hide while any modal/dialog is open so the button never floats above it
+  useEffect(() => {
+    const check = () => {
+      setModalOpen(!!document.querySelector('.modal-backdrop, [role="dialog"][aria-modal="true"]'));
+    };
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -13,7 +25,7 @@ export function ScrollToTopButton() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Keyboard navigation for top arrow key & Home key
+  // Keyboard shortcut: Home scrolls to top (arrow keys keep native browser scrolling)
   useEffect(() => {
     const handleKeyDown = (e) => {
       // Don't intercept when user is typing in inputs or textareas
@@ -28,26 +40,13 @@ export function ScrollToTopButton() {
       }
 
       // If Command Menu or an active modal with its own scrolling is open, let it handle keys
-      if (document.querySelector('[role="dialog"]') || document.querySelector('.command-menu-portal')) {
+      if (document.querySelector('[role="dialog"], .modal-backdrop')) {
         return;
       }
 
       if (e.key === 'Home') {
         e.preventDefault();
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (e.key === 'ArrowUp' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        // Enhance keyboard Up Arrow scrolling when focus is on non-scrolling buttons/cards
-        const target = e.target;
-        const isTargetScrollable = target && target !== document.body && target.scrollHeight > target.clientHeight;
-        if (!isTargetScrollable) {
-          window.scrollBy({ top: -90, behavior: 'smooth' });
-        }
-      } else if (e.key === 'ArrowDown' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const target = e.target;
-        const isTargetScrollable = target && target !== document.body && target.scrollHeight > target.clientHeight;
-        if (!isTargetScrollable) {
-          window.scrollBy({ top: 90, behavior: 'smooth' });
-        }
       }
     };
 
@@ -59,13 +58,13 @@ export function ScrollToTopButton() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  if (!visible) return null;
+  if (!visible || modalOpen) return null;
 
   return (
     <button
       onClick={scrollToTop}
       className="scroll-to-top-button"
-      title="Scroll to top (Up Arrow)"
+      title="Scroll to top (Home)"
       aria-label="Scroll to top"
       style={{
         position: 'fixed',
@@ -82,7 +81,8 @@ export function ScrollToTopButton() {
         alignItems: 'center',
         justifyContent: 'center',
         cursor: 'pointer',
-        zIndex: 9999,
+        // Below .modal-backdrop (z-index 100) and the mobile nav (90)
+        zIndex: 60,
         transition: 'all 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',

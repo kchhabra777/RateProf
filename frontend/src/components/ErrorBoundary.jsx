@@ -67,12 +67,12 @@ export class ErrorBoundary extends React.Component {
 
             {this.state.error?.message && (
               <div style={{
-                background: 'rgba(0,0,0,0.3)',
-                border: '1px solid rgba(255,255,255,0.08)',
+                background: 'var(--bg-card-subtle, rgba(0,0,0,0.3))',
+                border: '1px solid var(--border-light, rgba(255,255,255,0.08))',
                 borderRadius: '8px',
                 padding: '10px 14px',
                 fontSize: '12px',
-                color: '#f87171',
+                color: 'var(--primary, #f87171)',
                 fontFamily: 'monospace',
                 textAlign: 'left',
                 overflowX: 'auto',

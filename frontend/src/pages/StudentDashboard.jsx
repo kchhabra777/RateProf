@@ -23,7 +23,8 @@ import {
   User,
   Trophy,
   HeartHandshake,
-  Star
+  Star,
+  X
 } from 'lucide-react';
 import { Sparkles } from 'lucide-react';
 import { updatePageSEO, buildTeacherSchema } from '../utils/seo';
@@ -43,12 +44,24 @@ import CommandMenu from '../components/ui/command-menu';
 import { ShareProfileModal } from '../components/ShareProfileModal';
 import { MobileNav } from '../components/MobileNav';
 import { PeerSupportFeed } from '../components/PeerSupportFeed';
+import { useModalA11y } from '../hooks/useModalA11y';
 import { ChangePasswordModal } from '../components/ChangePasswordModal';
 import { KeyRound } from 'lucide-react';
 import { toast } from 'sonner';
 
 
 const TEACHER_PAGE_SIZE = 24;
+
+// Header/profile chips. Translucent backgrounds work on both themes; text is the hue mixed
+// toward the theme's text colour (darker on light cards, lighter on dark ones).
+const chipTint = (hex) => `color-mix(in srgb, ${hex} 60%, var(--text-primary))`;
+const CHIP = {
+  gold: { background: 'var(--chip-gold-bg, rgba(234, 179, 8, 0.12))', color: `var(--chip-gold-text, ${chipTint('#ca8a04')})`, border: '1px solid var(--chip-gold-border, rgba(234, 179, 8, 0.35))' },
+  blue: { background: 'var(--badge-student-bg)', color: 'var(--badge-student-text)', border: '1px solid var(--badge-student-border)' },
+  neutral: { background: 'var(--bg-card-subtle)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)' },
+  purple: { background: 'var(--chip-purple-bg, rgba(192, 38, 211, 0.12))', color: `var(--chip-purple-text, ${chipTint('#c026d3')})`, border: '1px solid var(--chip-purple-border, rgba(192, 38, 211, 0.3))' },
+  amber: { background: 'var(--chip-amber-bg, rgba(245, 158, 11, 0.12))', color: `var(--chip-amber-text, ${chipTint('#d97706')})`, border: '1px solid var(--chip-amber-border, rgba(245, 158, 11, 0.3))' },
+};
 
 export const StudentDashboard = ({ onGoHome }) => {
   const { user, onboardStudent, setUser } = useAuth();
@@ -160,6 +173,11 @@ export const StudentDashboard = ({ onGoHome }) => {
   const [myBatchRequests, setMyBatchRequests] = useState([]);
   const [updatingBatch, setUpdatingBatch] = useState(false);
   const [batchUpdateMsg, setBatchUpdateMsg] = useState('');
+
+  const batchModalRef = useRef(null);
+  const electiveModalRef = useRef(null);
+  useModalA11y(batchModalRef, isChangeBatchOpen, () => { if (!updatingBatch) setIsChangeBatchOpen(false); });
+  useModalA11y(electiveModalRef, isElectiveModalOpen, () => setIsElectiveModalOpen(false));
   
   const [leaderboard, setLeaderboard] = useState([]);
 
@@ -620,9 +638,7 @@ export const StudentDashboard = ({ onGoHome }) => {
                 onClick={() => handleTabChange('leaderboard')}
                 className="badge"
                 style={{
-                  background: userRank ? (userRank <= 3 ? '#fefce8' : '#eff6ff') : '#f8fafc',
-                  color: userRank ? (userRank <= 3 ? '#854d0e' : '#1d4ed8') : '#475569',
-                  border: userRank ? (userRank <= 3 ? '1px solid #fef08a' : '1px solid #bfdbfe') : '1px solid #e2e8f0',
+                  ...(userRank ? (userRank <= 3 ? CHIP.gold : CHIP.blue) : CHIP.neutral),
                   padding: '8px 14px',
                   fontSize: '13px',
                   fontWeight: 700,
@@ -639,7 +655,7 @@ export const StudentDashboard = ({ onGoHome }) => {
                 {userRank ? `Rank #${userRank} Top Helper` : 'Top Helpers Leaderboard'}
               </button>
 
-              <span className="badge" style={{ background: '#fdf4ff', color: '#a21caf', border: '1px solid #fbcfe8', padding: '8px 14px', fontSize: '13px' }}>
+              <span className="badge" style={{ ...CHIP.purple, padding: '8px 14px', fontSize: '13px' }}>
                 <Sparkles size={14} style={{ marginRight: '6px' }} />
                 {user?.studentProfile?.xp || 0} XP
               </span>
@@ -725,7 +741,7 @@ export const StudentDashboard = ({ onGoHome }) => {
               </p>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span className="badge" style={{ background: '#fdf4ff', color: '#a21caf', border: '1px solid #fbcfe8' }}>
+              <span className="badge" style={{ ...CHIP.purple }}>
                 Your XP: {user?.studentProfile?.xp || 0}
               </span>
             </div>
@@ -764,7 +780,7 @@ export const StudentDashboard = ({ onGoHome }) => {
                   </div>
                 )}
               </div>
-              <div style={{ fontWeight: 800, fontSize: '16px', color: '#a21caf', textAlign: 'right', minWidth: '80px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px' }}>
+              <div style={{ fontWeight: 800, fontSize: '16px', color: CHIP.purple.color, textAlign: 'right', minWidth: '80px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px' }}>
                 <div>
                   {student.xp} <span style={{ fontSize: '12px', fontWeight: 600 }}>XP</span>
                 </div>
@@ -797,8 +813,8 @@ export const StudentDashboard = ({ onGoHome }) => {
               </h2>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', fontSize: '12px' }}>
                 <span className="badge badge-student">Roll: {studentRollNo || '—'}</span>
-                <span className="badge">{studentBranch}</span>
-                <span className="badge" style={{ background: '#fef3c7', color: '#92400e', border: '1px solid #fde68a' }}>Batch {studentBatch}</span>
+                <span className="badge badge-neutral">{studentBranch}</span>
+                <span className="badge" style={{ ...CHIP.amber }}>Batch {studentBatch}</span>
               </div>
             </div>
             <div className="student-profile-stats">
@@ -808,7 +824,7 @@ export const StudentDashboard = ({ onGoHome }) => {
               </div>
               <div className="student-profile-stat">
                 <span>XP</span>
-                <strong style={{ color: '#a21caf' }}>{user?.studentProfile?.xp || 0}</strong>
+                <strong style={{ color: CHIP.purple.color }}>{user?.studentProfile?.xp || 0}</strong>
               </div>
               <button
                 type="button"
@@ -1421,7 +1437,7 @@ export const StudentDashboard = ({ onGoHome }) => {
             }}>
               <div style={{
                 width: '42px', height: '42px', borderRadius: '50%',
-                background: '#fef3c7', color: '#b45309',
+                background: CHIP.amber.background, color: CHIP.amber.color,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 flexShrink: 0
               }}>
@@ -1432,7 +1448,7 @@ export const StudentDashboard = ({ onGoHome }) => {
                   <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
                     Batch {studentBatch} Class Representative Portal
                   </h3>
-                  <span className="badge badge-warning" style={{ fontSize: '11px', background: '#fef3c7', color: '#b45309', border: '1px solid #fde68a' }}>
+                  <span className="badge badge-warning" style={{ fontSize: '11px', ...CHIP.amber }}>
                     CR Role Active
                   </span>
                 </div>
@@ -1597,21 +1613,30 @@ export const StudentDashboard = ({ onGoHome }) => {
 
       {/* Change Batch & Section Modal */}
       {isChangeBatchOpen && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 9999,
-          background: 'rgba(0,0,0,0.65)',
-          backdropFilter: 'blur(4px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '16px'
-        }}>
-          <div className="card" style={{ maxWidth: '440px', width: '100%', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)' }}>
-            <h3 style={{ fontSize: '20px', fontWeight: 800, marginBottom: '8px' }}>
-              Request Batch / Section Change
-            </h3>
+        <div className="modal-backdrop" style={{ zIndex: 9999 }} onClick={() => { if (!updatingBatch) setIsChangeBatchOpen(false); }}>
+          <div
+            ref={batchModalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="change-batch-title"
+            className="modal-content"
+            style={{ maxWidth: '440px' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', marginBottom: '8px' }}>
+              <h3 id="change-batch-title" style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>
+                Request Batch / Section Change
+              </h3>
+              <button
+                type="button"
+                className="btn btn-subtle btn-sm"
+                aria-label="Close"
+                disabled={updatingBatch}
+                onClick={() => setIsChangeBatchOpen(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
             <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px', lineHeight: '1.4' }}>
               If your tutorial or lab subgroup was reshuffled, or your branch changed, submit a request here. An admin will review it and update your batch.
             </p>
@@ -1714,31 +1739,30 @@ export const StudentDashboard = ({ onGoHome }) => {
 
       {/* Change Elective Course Modal */}
       {isElectiveModalOpen && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 9999,
-          background: 'rgba(0,0,0,0.65)',
-          backdropFilter: 'blur(4px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '16px'
-        }} onClick={() => setIsElectiveModalOpen(false)}>
-          <div className="card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '480px', width: '100%', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)' }}>
+        <div className="modal-backdrop" style={{ zIndex: 9999 }} onClick={() => setIsElectiveModalOpen(false)}>
+          <div
+            ref={electiveModalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="elective-modal-title"
+            className="modal-content"
+            style={{ maxWidth: '480px' }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <BookOpen size={20} style={{ color: 'var(--primary)' }} />
-                <h3 style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>
+                <h3 id="elective-modal-title" style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>
                   Select Your Semester Electives
                 </h3>
               </div>
               <button
                 type="button"
+                className="btn btn-subtle btn-sm"
+                aria-label="Close"
                 onClick={() => setIsElectiveModalOpen(false)}
-                style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '18px', color: 'var(--text-muted)' }}
               >
-                ✕
+                <X size={18} />
               </button>
             </div>
             

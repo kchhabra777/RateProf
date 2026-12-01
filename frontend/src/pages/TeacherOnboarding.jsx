@@ -81,8 +81,8 @@ export const TeacherOnboarding = () => {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 20px', background: 'var(--bg-main)' }}>
       {/* Top Bar with Sign Out / Switch Account */}
-      <div style={{ width: '100%', maxWidth: '680px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-        <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+      <div style={{ width: '100%', maxWidth: '680px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+        <span style={{ fontSize: '12px', color: 'var(--text-secondary)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           Signed in as: <strong style={{ color: 'var(--text-primary)' }}>{user?.email || 'Faculty'}</strong>
         </span>
         <button
@@ -91,9 +91,11 @@ export const TeacherOnboarding = () => {
           style={{
             background: 'transparent',
             border: 'none',
-            color: '#ef4444',
+            color: 'var(--primary)',
             fontSize: '13px',
             fontWeight: 600,
+            fontFamily: 'inherit',
+            flexShrink: 0,
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
@@ -108,7 +110,7 @@ export const TeacherOnboarding = () => {
         </button>
       </div>
 
-      <div className="card" style={{ maxWidth: '680px', width: '100%', padding: '32px', borderRadius: 'var(--radius-lg)' }}>
+      <div className="card" style={{ maxWidth: '680px', width: '100%', padding: 'clamp(18px, 5vw, 32px)', borderRadius: 'var(--radius-lg)' }}>
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <div className="badge badge-teacher" style={{ fontSize: '13px', marginBottom: '12px' }}>
             <Award size={15} />
@@ -185,7 +187,7 @@ export const TeacherOnboarding = () => {
 
           {/* Courses & Batches Taught */}
           <div style={{ marginTop: '24px', marginBottom: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
               <div>
                 <label className="form-label" style={{ margin: 0 }}>Courses &amp; Batches You Teach *</label>
                 <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -297,7 +299,9 @@ export const TeacherOnboarding = () => {
                       type="button"
                       onClick={() => handleRemoveOffering(idx)}
                       className="btn btn-subtle btn-sm"
-                      style={{ color: 'var(--primary)', padding: '10px' }}
+                      aria-label={`Remove course ${idx + 1}`}
+                      title="Remove"
+                      style={{ color: 'var(--primary)', padding: '10px', justifySelf: 'end', width: 'auto' }}
                     >
                       <Trash2 size={16} />
                     </button>

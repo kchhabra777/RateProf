@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { useClerk, useSignUp } from '@clerk/clerk-react';
 import { useAuth } from '../../../context/AuthContext';
 import {
@@ -24,6 +24,11 @@ const SignupForm = ({ onSwitchToLogin }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
+  const fieldId = useId();
+  const codeId = `${fieldId}-code`;
+  const nameId = `${fieldId}-name`;
+  const emailId = `${fieldId}-email`;
+  const passwordId = `${fieldId}-password`;
 
   const handleGoogleSignup = async () => {
     if (!isSignUpLoaded || !signUp) return;
@@ -101,14 +106,14 @@ const SignupForm = ({ onSwitchToLogin }) => {
       if (result.status === 'complete') {
         await clerk.setActive({ session: result.createdSessionId });
       } else {
-        console.log('Clerk verification result:', result);
         const missing = result.missingFields ? result.missingFields.join(', ') : 'Unknown';
         const unverified = result.unverifiedFields ? result.unverifiedFields.join(', ') : 'Unknown';
-        
+        console.warn('Clerk signup incomplete', result.status, missing, unverified);
+
         if (result.status === 'missing_requirements') {
-          setError(`Almost done, but your Clerk dashboard requires a Password. Please enable Passwordless login in Clerk or let me know to add a password field.`);
+          setError('We couldn\'t finish creating your account. Please try again, or continue with Google.');
         } else {
-          setError(`Verification incomplete. Status: ${result.status}`);
+          setError('Verification didn\'t complete. Please request a new code and try again.');
         }
       }
     } catch (err) {
@@ -132,11 +137,6 @@ const SignupForm = ({ onSwitchToLogin }) => {
     fontFamily: '"Plus Jakarta Sans", sans-serif',
     boxSizing: 'border-box',
     height: '38px',
-  };
-
-  const inputFocusStyle = {
-    borderColor: '#b91c1c',
-    boxShadow: '0 0 0 3px rgba(185, 28, 28, 0.08)',
   };
 
   const labelStyle = {
@@ -163,13 +163,11 @@ const SignupForm = ({ onSwitchToLogin }) => {
     <div style={{
       position: 'relative',
       width: '100%',
-      height: '100%',
-      maxHeight: '100vh',
+      minHeight: '100%',
       display: 'flex',
       flexDirection: 'column',
       justifyContent: 'space-between',
       background: '#ffffff',
-      overflowY: 'auto',
       boxSizing: 'border-box',
     }}>
       {/* Decorative Curved Shapes */}
@@ -218,6 +216,8 @@ const SignupForm = ({ onSwitchToLogin }) => {
           marginBottom: 'clamp(8px, 1.2vh, 14px)',
         }}>
           <button
+            type="button"
+            className="auth-back-link"
             onClick={onSwitchToLogin}
             style={{
               background: 'none',
@@ -233,8 +233,6 @@ const SignupForm = ({ onSwitchToLogin }) => {
               fontFamily: '"Plus Jakarta Sans", sans-serif',
               transition: 'color 0.2s',
             }}
-            onMouseEnter={(e) => e.target.style.color = '#b91c1c'}
-            onMouseLeave={(e) => e.target.style.color = '#64748b'}
           >
             <ArrowLeft size={15} />
             Back to Login
@@ -250,7 +248,7 @@ const SignupForm = ({ onSwitchToLogin }) => {
             borderRadius: '16px',
             fontSize: '11.5px',
             fontWeight: 600,
-            color: '#b91c1c',
+            color: 'var(--auth-accent)',
           }}>
             <GraduationCap size={13} />
             Built by TIET students
@@ -315,7 +313,7 @@ const SignupForm = ({ onSwitchToLogin }) => {
             background: '#fef2f2',
             border: '1px solid #fca5a5',
             borderRadius: '8px',
-            color: '#991b1b',
+            color: 'var(--auth-accent-hover)',
             fontSize: '12px',
             fontWeight: 500,
             display: 'flex',
@@ -332,23 +330,22 @@ const SignupForm = ({ onSwitchToLogin }) => {
           /* ============ VERIFICATION FORM ============ */
           <form onSubmit={handleVerification}>
             <div style={{ marginBottom: '14px' }}>
-              <label style={labelStyle}>Verification Code</label>
+              <label htmlFor={codeId} style={labelStyle}>Verification Code</label>
               <div style={{ position: 'relative' }}>
                 <div style={iconBoxStyle}>
                   <Lock size={15} />
                 </div>
                 <input
+                  id={codeId}
                   type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
                   value={verificationCode}
                   onChange={(e) => setVerificationCode(e.target.value)}
                   placeholder="Enter 6-digit code"
                   maxLength={6}
+                  className="auth-input"
                   style={inputStyle}
-                  onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-                  onBlur={(e) => {
-                    e.target.style.borderColor = '#e2e8f0';
-                    e.target.style.boxShadow = 'none';
-                  }}
                   required
                 />
               </div>
@@ -356,11 +353,12 @@ const SignupForm = ({ onSwitchToLogin }) => {
 
             <button
               type="submit"
+              className="auth-btn-primary"
               disabled={loading}
               style={{
                 width: '100%',
                 padding: '10px',
-                background: loading ? '#d1d5db' : '#b91c1c',
+                background: loading ? '#d1d5db' : 'var(--auth-accent)',
                 color: '#ffffff',
                 border: 'none',
                 borderRadius: '8px',
@@ -374,8 +372,6 @@ const SignupForm = ({ onSwitchToLogin }) => {
                 justifyContent: 'center',
                 gap: '6px',
               }}
-              onMouseEnter={(e) => { if (!loading) e.target.style.background = '#991b1b'; }}
-              onMouseLeave={(e) => { if (!loading) e.target.style.background = '#b91c1c'; }}
             >
               {loading ? 'Verifying...' : 'Verify & Continue →'}
             </button>
@@ -402,6 +398,7 @@ const SignupForm = ({ onSwitchToLogin }) => {
           <>
             {/* Google Sign-In Button */}
             <button
+              type="button"
               onClick={handleGoogleSignup}
               disabled={googleLoading}
               style={{
@@ -425,7 +422,7 @@ const SignupForm = ({ onSwitchToLogin }) => {
               }}
               onMouseEnter={(e) => {
                 if (!googleLoading) {
-                  e.currentTarget.style.borderColor = '#b91c1c';
+                  e.currentTarget.style.borderColor = 'var(--auth-accent)';
                   e.currentTarget.style.boxShadow = '0 2px 6px rgba(185, 28, 28, 0.08)';
                 }
               }}
@@ -473,22 +470,20 @@ const SignupForm = ({ onSwitchToLogin }) => {
             <form onSubmit={handleEmailSignup}>
               {/* Full Name */}
               <div style={{ marginBottom: '8px' }}>
-                <label style={labelStyle}>Full Name</label>
+                <label htmlFor={nameId} style={labelStyle}>Full Name</label>
                 <div style={{ position: 'relative' }}>
                   <div style={iconBoxStyle}>
                     <User size={15} />
                   </div>
                   <input
+                    id={nameId}
                     type="text"
+                    autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Enter your full name"
-                    style={inputStyle}
-                    onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-                    onBlur={(e) => {
-                      e.target.style.borderColor = '#e2e8f0';
-                      e.target.style.boxShadow = 'none';
-                    }}
+                    className="auth-input"
+                  style={inputStyle}
                     required
                   />
                 </div>
@@ -496,23 +491,21 @@ const SignupForm = ({ onSwitchToLogin }) => {
 
               {/* TIET Email Address */}
               <div style={{ marginBottom: '8px' }}>
-                <label style={labelStyle}>TIET Email Address</label>
+                <label htmlFor={emailId} style={labelStyle}>TIET Email Address</label>
                 <div style={{ position: 'relative', display: 'flex', gap: '6px', alignItems: 'center' }}>
                   <div style={{ position: 'relative', flex: 1 }}>
                     <div style={iconBoxStyle}>
                       <Mail size={15} />
                     </div>
                     <input
+                      id={emailId}
                       type="text"
+                      autoComplete="username"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@thapar.edu"
-                      style={inputStyle}
-                      onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-                      onBlur={(e) => {
-                        e.target.style.borderColor = '#e2e8f0';
-                        e.target.style.boxShadow = 'none';
-                      }}
+                      onChange={(e) => setEmail(e.target.value.replace(/@.*$/, ''))}
+                      placeholder="rollnumber or name"
+                      className="auth-input"
+                  style={inputStyle}
                       required
                     />
                   </div>
@@ -538,22 +531,20 @@ const SignupForm = ({ onSwitchToLogin }) => {
 
               {/* Password */}
               <div style={{ marginBottom: '10px' }}>
-                <label style={labelStyle}>Create Password</label>
+                <label htmlFor={passwordId} style={labelStyle}>Create Password</label>
                 <div style={{ position: 'relative' }}>
                   <div style={iconBoxStyle}>
                     <Lock size={15} />
                   </div>
                   <input
+                    id={passwordId}
                     type="password"
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 8 characters"
-                    style={inputStyle}
-                    onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-                    onBlur={(e) => {
-                      e.target.style.borderColor = '#e2e8f0';
-                      e.target.style.boxShadow = 'none';
-                    }}
+                    className="auth-input"
+                  style={inputStyle}
                     required
                   />
                 </div>
@@ -562,11 +553,12 @@ const SignupForm = ({ onSwitchToLogin }) => {
               {/* CTA Button */}
               <button
                 type="submit"
+                className="auth-btn-primary"
                 disabled={loading}
                 style={{
                   width: '100%',
                   padding: '10px',
-                  background: loading ? '#d1d5db' : '#b91c1c',
+                  background: loading ? '#d1d5db' : 'var(--auth-accent)',
                   color: '#ffffff',
                   border: 'none',
                   borderRadius: '8px',
@@ -582,18 +574,6 @@ const SignupForm = ({ onSwitchToLogin }) => {
                   height: '38px',
                   boxShadow: loading ? 'none' : '0 2px 10px rgba(185, 28, 28, 0.22)',
                 }}
-                onMouseEnter={(e) => {
-                  if (!loading) {
-                    e.target.style.background = '#991b1b';
-                    e.target.style.transform = 'translateY(-1px)';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!loading) {
-                    e.target.style.background = '#b91c1c';
-                    e.target.style.transform = 'translateY(0)';
-                  }
-                }}
               >
                 {loading ? 'Creating Account...' : 'Create Account →'}
               </button>
@@ -608,11 +588,13 @@ const SignupForm = ({ onSwitchToLogin }) => {
             }}>
               Already have an account?{' '}
               <button
+                type="button"
+                className="auth-link"
                 onClick={onSwitchToLogin}
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#b91c1c',
+                  color: 'var(--auth-accent)',
                   fontWeight: 700,
                   cursor: 'pointer',
                   fontSize: '12px',
@@ -620,8 +602,6 @@ const SignupForm = ({ onSwitchToLogin }) => {
                   textDecoration: 'none',
                   padding: 0,
                 }}
-                onMouseEnter={(e) => e.target.style.textDecoration = 'underline'}
-                onMouseLeave={(e) => e.target.style.textDecoration = 'none'}
               >
                 Sign In
               </button>
@@ -650,7 +630,7 @@ const SignupForm = ({ onSwitchToLogin }) => {
             justifyContent: 'center',
             flexShrink: 0,
           }}>
-            <ShieldCheck size={14} color="#b91c1c" />
+            <ShieldCheck size={14} style={{ color: 'var(--auth-accent)' }} />
           </div>
           <div>
             <div style={{

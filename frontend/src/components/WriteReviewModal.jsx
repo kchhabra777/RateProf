@@ -1,9 +1,10 @@
 import { getTagTheme } from '../lib/tagTheme';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { EmojiRatingSlider } from './EmojiRatingSlider';
 import { X, CheckCircle, AlertCircle, Clock } from 'lucide-react';
 import { api, isFreeElective } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useModalA11y } from '../hooks/useModalA11y';
 
 export const WriteReviewModal = ({ teacher, onClose, onSuccess }) => {
   const { user } = useAuth();
@@ -14,6 +15,11 @@ export const WriteReviewModal = ({ teacher, onClose, onSuccess }) => {
   const [selectedCourseId, setSelectedCourseId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const dialogRef = useRef(null);
+  // Escape closes the dialog, but not while a draft is typed (so it isn't lost by accident)
+  useModalA11y(dialogRef, true, () => {
+    if (!reviewText.trim() && !isSubmitting) onClose();
+  });
 
   const ESCAPE_TAG = "None of these fit";
   const FALLBACK_TAGS = [
@@ -131,15 +137,15 @@ export const WriteReviewModal = ({ teacher, onClose, onSuccess }) => {
 
   return (
     <div className="modal-backdrop">
-      <div className="modal-content">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="write-review-title" className="modal-content">
         <div className="modal-header">
           <div>
-            <h2 className="modal-title">Write Honest Faculty Review</h2>
+            <h2 id="write-review-title" className="modal-title">Write Honest Faculty Review</h2>
             <div style={{ fontSize: '14px', color: 'var(--text-secondary)', marginTop: '2px' }}>
               Feedback for <strong style={{ color: 'var(--text-primary)' }}>{teacher?.fullName}</strong> ({teacher?.department})
             </div>
           </div>
-          <button onClick={onClose} className="btn btn-subtle btn-sm">
+          <button onClick={onClose} className="btn btn-subtle btn-sm" aria-label="Close">
             <X size={18} />
           </button>
         </div>

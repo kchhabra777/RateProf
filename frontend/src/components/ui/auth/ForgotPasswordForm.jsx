@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { api } from '../../../api/client';
 import {
   ArrowLeft,
@@ -28,6 +28,11 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
   const [resendCooldown, setResendCooldown] = useState(0);
   const [error, setError] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
+  const fieldId = useId();
+  const emailId = `${fieldId}-email`;
+  const otpId = `${fieldId}-otp`;
+  const newPasswordId = `${fieldId}-new-password`;
+  const confirmPasswordId = `${fieldId}-confirm-password`;
 
   // Countdown timer for resend OTP
   useEffect(() => {
@@ -160,10 +165,12 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
   };
 
   return (
-    <div className="auth-login-wrapper" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 'clamp(12px, 2vh, 20px) clamp(20px, 3.5vw, 40px)', boxSizing: 'border-box' }}>
+    <div className="auth-login-wrapper">
       {/* Top Header Bar */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 2 }}>
         <button
+          type="button"
+          className="auth-back-link"
           onClick={onSwitchToLogin}
           style={{
             background: 'none',
@@ -178,8 +185,6 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
             padding: '4px 0',
             fontFamily: '"Plus Jakarta Sans", sans-serif',
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#b91c1c')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = '#64748b')}
         >
           <ArrowLeft size={15} />
           Back to Sign In
@@ -195,7 +200,7 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
           borderRadius: '16px',
           fontSize: '11.5px',
           fontWeight: 600,
-          color: '#b91c1c',
+          color: 'var(--auth-accent)',
         }}>
           <ShieldCheck size={13} />
           Account Security
@@ -225,7 +230,7 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
               height: '46px',
               borderRadius: '12px',
               background: step === 3 ? '#dcfce7' : '#fee2e2',
-              color: step === 3 ? '#15803d' : '#b91c1c',
+              color: step === 3 ? '#15803d' : 'var(--auth-accent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -302,18 +307,40 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
           {step === 1 && (
             <form onSubmit={handleSendOtp} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
-                <label style={labelStyle}>Thapar Email Address</label>
-                <div style={{ position: 'relative' }}>
-                  <div style={iconBoxStyle}><Mail size={15} /></div>
-                  <input
-                    type="text"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="rollnumber or name@thapar.edu"
-                    required
-                    style={inputStyle}
-                    autoFocus
-                  />
+                <label htmlFor={emailId} style={labelStyle}>Thapar Email Address</label>
+                <div style={{ position: 'relative', display: 'flex', gap: '6px', alignItems: 'center' }}>
+                  <div style={{ position: 'relative', flex: 1 }}>
+                    <div style={iconBoxStyle}><Mail size={15} /></div>
+                    <input
+                      id={emailId}
+                      type="text"
+                      autoComplete="username"
+                      className="auth-input"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value.replace(/@.*$/, ''))}
+                      placeholder="rollnumber or name"
+                      required
+                      style={inputStyle}
+                      autoFocus
+                    />
+                  </div>
+                  <div style={{
+                    padding: '6px 10px',
+                    background: '#f1f5f9',
+                    border: '1.5px solid #e2e8f0',
+                    borderRadius: '8px',
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    color: '#64748b',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
+                    height: '38px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    boxSizing: 'border-box',
+                  }}>
+                    @thapar.edu
+                  </div>
                 </div>
                 <span style={{ fontSize: '10.5px', color: '#94a3b8', marginTop: '4px', display: 'block' }}>
                   Must be your registered institutional @thapar.edu email.
@@ -322,11 +349,12 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
 
               <button
                 type="submit"
+                className="auth-btn-primary"
                 disabled={loading}
                 style={{
                   width: '100%',
                   padding: '10px 16px',
-                  background: loading ? '#fca5a5' : '#b91c1c',
+                  background: loading ? '#fca5a5' : 'var(--auth-accent)',
                   color: '#ffffff',
                   border: 'none',
                   borderRadius: '8px',
@@ -360,15 +388,16 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
               {/* 6-Digit Code */}
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
-                  <label style={labelStyle}>6-Digit Verification Code</label>
+                  <label htmlFor={otpId} style={labelStyle}>6-Digit Verification Code</label>
                   <button
                     type="button"
-                    onClick={() => setStep(1)}
+                    className="auth-link"
+                    onClick={() => { setEmail(email.replace(/@.*$/, '')); setStep(1); }}
                     style={{
                       background: 'none',
                       border: 'none',
                       fontSize: '11px',
-                      color: '#b91c1c',
+                      color: 'var(--auth-accent)',
                       fontWeight: 600,
                       cursor: 'pointer',
                       padding: 0,
@@ -380,7 +409,11 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
                 <div style={{ position: 'relative' }}>
                   <div style={iconBoxStyle}><KeyRound size={15} /></div>
                   <input
+                    id={otpId}
                     type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    className="auth-input"
                     maxLength={6}
                     value={otp}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
@@ -399,11 +432,14 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
 
               {/* New Password */}
               <div>
-                <label style={labelStyle}>New Password</label>
+                <label htmlFor={newPasswordId} style={labelStyle}>New Password</label>
                 <div style={{ position: 'relative' }}>
                   <div style={iconBoxStyle}><Lock size={15} /></div>
                   <input
+                    id={newPasswordId}
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    className="auth-input"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="At least 8 characters"
@@ -413,6 +449,7 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     style={{
                       position: 'absolute',
                       right: '10px',
@@ -433,11 +470,14 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
 
               {/* Confirm New Password */}
               <div>
-                <label style={labelStyle}>Confirm New Password</label>
+                <label htmlFor={confirmPasswordId} style={labelStyle}>Confirm New Password</label>
                 <div style={{ position: 'relative' }}>
                   <div style={iconBoxStyle}><Lock size={15} /></div>
                   <input
+                    id={confirmPasswordId}
                     type={showConfirmPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    className="auth-input"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Repeat new password"
@@ -447,6 +487,7 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                     style={{
                       position: 'absolute',
                       right: '10px',
@@ -484,7 +525,7 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
                     style={{
                       background: 'none',
                       border: 'none',
-                      color: '#b91c1c',
+                      color: 'var(--auth-accent)',
                       fontWeight: 600,
                       cursor: 'pointer',
                       padding: 0,
@@ -500,11 +541,12 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
               {/* Reset Submit Button */}
               <button
                 type="submit"
+                className="auth-btn-primary"
                 disabled={loading}
                 style={{
                   width: '100%',
                   padding: '10px 16px',
-                  background: loading ? '#fca5a5' : '#b91c1c',
+                  background: loading ? '#fca5a5' : 'var(--auth-accent)',
                   color: '#ffffff',
                   border: 'none',
                   borderRadius: '8px',
@@ -550,11 +592,12 @@ const ForgotPasswordForm = ({ onSwitchToLogin }) => {
 
               <button
                 type="button"
+                className="auth-btn-primary"
                 onClick={onSwitchToLogin}
                 style={{
                   width: '100%',
                   padding: '11px 16px',
-                  background: '#b91c1c',
+                  background: 'var(--auth-accent)',
                   color: '#ffffff',
                   border: 'none',
                   borderRadius: '8px',

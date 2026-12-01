@@ -1,7 +1,11 @@
+// `color` is the accent tone (dots, chart fills); `text` is for label text and relies on
+// the `color-scheme` set on :root / [data-theme="dark"] in index.css for light-dark().
 export const TAG_THEMES = {
   'Approachable': {
     name: 'Approachable',
     color: '#10b981',
+    // Readable label text: darker shade in light theme, original tone in dark theme
+    text: 'light-dark(#047857, #10b981)',
     border: 'rgba(16, 185, 129, 0.4)',
     borderSubtle: 'rgba(16, 185, 129, 0.2)',
     bg: 'rgba(16, 185, 129, 0.05)',
@@ -11,6 +15,8 @@ export const TAG_THEMES = {
   'Clear Explanations': {
     name: 'Clear Explanations',
     color: '#3b82f6',
+    // Readable label text: darker shade in light theme, original tone in dark theme
+    text: 'light-dark(#1d4ed8, #3b82f6)',
     border: 'rgba(59, 130, 246, 0.4)',
     borderSubtle: 'rgba(59, 130, 246, 0.2)',
     bg: 'rgba(59, 130, 246, 0.05)',
@@ -20,6 +26,8 @@ export const TAG_THEMES = {
   'Engaging Lectures': {
     name: 'Engaging Lectures',
     color: '#a855f7',
+    // Readable label text: darker shade in light theme, original tone in dark theme
+    text: 'light-dark(#7e22ce, #a855f7)',
     border: 'rgba(168, 85, 247, 0.4)',
     borderSubtle: 'rgba(168, 85, 247, 0.2)',
     bg: 'rgba(168, 85, 247, 0.05)',
@@ -29,6 +37,8 @@ export const TAG_THEMES = {
   'Heavy Workload': {
     name: 'Heavy Workload',
     color: '#f59e0b',
+    // Readable label text: darker shade in light theme, original tone in dark theme
+    text: 'light-dark(#b45309, #f59e0b)',
     border: 'rgba(245, 158, 11, 0.4)',
     borderSubtle: 'rgba(245, 158, 11, 0.2)',
     bg: 'rgba(245, 158, 11, 0.05)',
@@ -38,6 +48,8 @@ export const TAG_THEMES = {
   'Tough Grader': {
     name: 'Tough Grader',
     color: '#ef4444',
+    // Readable label text: darker shade in light theme, original tone in dark theme
+    text: 'light-dark(#b91c1c, #ef4444)',
     border: 'rgba(239, 68, 68, 0.4)',
     borderSubtle: 'rgba(239, 68, 68, 0.2)',
     bg: 'rgba(239, 68, 68, 0.05)',
@@ -48,6 +60,8 @@ export const TAG_THEMES = {
 
 export const DEFAULT_TAG_THEME = {
   color: '#94a3b8',
+  // Readable label text: darker shade in light theme, original tone in dark theme
+  text: 'light-dark(#475569, #94a3b8)',
   border: 'rgba(148, 163, 184, 0.4)',
   borderSubtle: 'rgba(148, 163, 184, 0.2)',
   bg: 'rgba(148, 163, 184, 0.05)',

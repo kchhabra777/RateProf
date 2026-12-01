@@ -22,16 +22,8 @@ export const TeacherCard = ({ teacher, ratings, onViewReviews, onWriteReview, on
       tiltLimit={7} 
       scale={1.025} 
       spotlight={true} 
+      // Mouse shortcut only: the "View Reviews" button inside the card is the keyboard / screen-reader target
       onClick={() => onViewReviews && onViewReviews(teacher)}
-      role="button"
-      tabIndex={0}
-      aria-label={`View reviews for ${teacher.fullName || 'teacher'}`}
-      onKeyDown={(e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
-          e.preventDefault();
-          onViewReviews && onViewReviews(teacher);
-        }
-      }}
       style={{ 
         display: 'flex', 
         flexDirection: 'column', 
@@ -93,7 +85,7 @@ export const TeacherCard = ({ teacher, ratings, onViewReviews, onWriteReview, on
                 fontWeight: 600,
                 borderRadius: '6px',
                 background: isCR ? 'rgba(245, 158, 11, 0.12)' : 'rgba(37, 99, 235, 0.08)',
-                color: isCR ? '#b45309' : '#2563eb',
+                color: isCR ? 'light-dark(#b45309, #fcd34d)' : 'light-dark(#1d4ed8, #93c5fd)',
                 border: isCR ? '1px solid rgba(245, 158, 11, 0.3)' : '1px solid rgba(37, 99, 235, 0.2)',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease'
@@ -121,7 +113,7 @@ export const TeacherCard = ({ teacher, ratings, onViewReviews, onWriteReview, on
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
             <span style={{ fontSize: '20px', fontWeight: 800, color: overallRating > 0 ? 'var(--star-gold)' : 'var(--text-muted)' }}>
-              {overallRating > 0 ? overallRating.toFixed(1) : 'N/A'}
+              {overallRating > 0 ? overallRating.toFixed(1) : '—'}
             </span>
             {overallRating > 0 && <StarRating rating={overallRating} size={14} />}
           </div>
@@ -133,8 +125,8 @@ export const TeacherCard = ({ teacher, ratings, onViewReviews, onWriteReview, on
             <span>Current Rating</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
-            <span style={{ fontSize: '20px', fontWeight: 800, color: recentRating > 0 ? '#2563eb' : 'var(--text-muted)' }}>
-              {recentRating > 0 ? recentRating.toFixed(1) : 'N/A'}
+            <span style={{ fontSize: '20px', fontWeight: 800, color: recentRating > 0 ? 'var(--star-gold)' : 'var(--text-muted)' }}>
+              {recentRating > 0 ? recentRating.toFixed(1) : '—'}
             </span>
             {recentRating > 0 && <StarRating rating={recentRating} size={14} />}
           </div>
@@ -254,7 +246,7 @@ export const TeacherCard = ({ teacher, ratings, onViewReviews, onWriteReview, on
                       lineHeight: '1.4', 
                       cursor: 'pointer',
                       background: 'rgba(59, 130, 246, 0.08)',
-                      color: '#2563eb',
+                      color: 'light-dark(#1d4ed8, #93c5fd)',
                       border: '1px solid rgba(59, 130, 246, 0.25)' 
                     }} 
                     title={`Additional courses:\n${remainingCoursesTooltip}`}

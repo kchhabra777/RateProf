@@ -34,6 +34,7 @@ const timelineData = [
 export function Roadmap({ onBack }) {
   return (
     <div style={{ flex: 1, width: '100%', minHeight: '80vh' }}>
+      <style>{`@media (max-width: 480px) { .roadmap-icon { display: none; } }`}</style>
       <div style={{ maxWidth: '800px', margin: '20px auto 0', padding: '0 20px' }}>
         <button className="btn btn-secondary btn-sm" onClick={onBack} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
           <ArrowLeft size={16} />
@@ -44,7 +45,7 @@ export function Roadmap({ onBack }) {
       <main className="main-content" style={{ maxWidth: '800px', padding: '20px 20px 40px' }}>
         <div style={{ marginBottom: '24px' }}>
           <h1 className="brand-title" style={{ fontSize: '28px', marginBottom: '4px' }}>Product Roadmap</h1>
-          <span className="brand-subtitle" style={{ fontSize: '13px' }}>Upcoming Features & Improvements</span>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: 600, margin: 0 }}>Upcoming Features &amp; Improvements</p>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           {timelineData.map((item) => {
@@ -54,7 +55,7 @@ export function Roadmap({ onBack }) {
             
             return (
               <div key={item.id} className="card" style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}>
-                <div style={{ 
+                <div className="roadmap-icon" style={{ 
                   backgroundColor: 'var(--bg-main)', 
                   padding: '16px', 
                   borderRadius: 'var(--radius-md)',
@@ -64,8 +65,8 @@ export function Roadmap({ onBack }) {
                   <Icon size={28} />
                 </div>
                 
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                     <div>
                       <h3 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 4px 0' }}>{item.title}</h3>
                       <span style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: 600 }}>{item.date}</span>

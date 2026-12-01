@@ -1,5 +1,5 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 export function AnimatedTabs({
   tabs = [],
@@ -8,11 +8,17 @@ export function AnimatedTabs({
   className = "",
   style = {}
 }) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <div 
       className={className}
+      role="tablist"
       style={{
         display: "inline-flex",
+        maxWidth: "100%",
+        overflowX: "auto",
+        scrollbarWidth: "none",
         alignItems: "center",
         padding: "4px",
         borderRadius: "12px",
@@ -32,6 +38,8 @@ export function AnimatedTabs({
           <button
             key={tab.id}
             type="button"
+            role="tab"
+            aria-selected={isActive}
             onClick={() => onChange(tab.id)}
             style={{
               position: "relative",
@@ -39,6 +47,9 @@ export function AnimatedTabs({
               alignItems: "center",
               gap: "8px",
               padding: "8px 18px",
+              flexShrink: 0,
+              whiteSpace: "nowrap",
+              fontFamily: "var(--font-heading)",
               fontSize: "13.5px",
               fontWeight: 600,
               color: isActive ? "#ffffff" : "var(--text-secondary)",
@@ -61,7 +72,7 @@ export function AnimatedTabs({
                   boxShadow: "0 2px 10px rgba(0, 0, 0, 0.1)",
                   zIndex: -1
                 }}
-                transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 450, damping: 35 }}
               />
             )}
             {Icon && <Icon size={15} style={{ opacity: isActive ? 1 : 0.8 }} />}

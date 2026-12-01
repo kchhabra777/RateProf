@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useUser, useClerk } from '@clerk/clerk-react';
 import { api } from '../api/client';
@@ -17,6 +17,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useModalA11y } from '../hooks/useModalA11y';
 
 export const ChangePasswordModal = ({ isOpen, onClose }) => {
   const { user } = useAuth();
@@ -56,6 +57,9 @@ export const ChangePasswordModal = ({ isOpen, onClose }) => {
       return () => clearTimeout(timer);
     }
   }, [resendCooldown]);
+
+  const dialogRef = useRef(null);
+  useModalA11y(dialogRef, isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -164,7 +168,7 @@ export const ChangePasswordModal = ({ isOpen, onClose }) => {
       zIndex: 9999,
       padding: '16px',
     }}>
-      <div style={{
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="change-password-title" style={{
         background: 'var(--bg-card, #ffffff)',
         borderRadius: '20px',
         border: '1px solid var(--border-light, #e2e8f0)',
@@ -198,7 +202,7 @@ export const ChangePasswordModal = ({ isOpen, onClose }) => {
               <KeyRound size={20} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '16.5px', fontWeight: 800, color: 'var(--text-primary, #0f172a)' }}>
+              <h3 id="change-password-title" style={{ margin: 0, fontSize: '16.5px', fontWeight: 800, color: 'var(--text-primary, #0f172a)' }}>
                 Change Password
               </h3>
               <p style={{ margin: '2px 0 0 0', fontSize: '11.5px', color: 'var(--text-muted, #64748b)' }}>
@@ -209,6 +213,7 @@ export const ChangePasswordModal = ({ isOpen, onClose }) => {
 
           <button
             onClick={onClose}
+            aria-label="Close"
             style={{
               background: 'none',
               border: 'none',

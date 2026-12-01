@@ -9,6 +9,21 @@ export const BorderBeam = ({
   className = "",
   style = {}
 }) => {
+  // Respect the OS "reduce motion" setting: keep the static gradient edge, skip the spin
+  const [reduceMotion, setReduceMotion] = React.useState(() =>
+    typeof window !== "undefined" && window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false
+  );
+
+  React.useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = (e) => setReduceMotion(e.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
+
   return (
     <div
       className={className}
@@ -36,7 +51,7 @@ export const BorderBeam = ({
           height: "250%",
           transform: "translate(-50%, -50%)",
           background: `conic-gradient(from 0deg, transparent 0deg 280deg, ${colorFrom} 330deg, ${colorTo} 360deg)`,
-          animation: `borderBeamSpin ${duration}s linear infinite`,
+          animation: reduceMotion ? "none" : `borderBeamSpin ${duration}s linear infinite`,
         }}
       />
     </div>

@@ -16,6 +16,20 @@ const AdminDashboard = lazy(() => import('./pages/AdminDashboard').then(m => ({ 
 const Roadmap = lazy(() => import('./pages/Roadmap').then(m => ({ default: m.Roadmap })));
 const PublicTeacherProfile = lazy(() => import('./pages/PublicTeacherProfile').then(m => ({ default: m.PublicTeacherProfile })));
 
+// Theme-aware full-area loader used for the auth loading state and lazy-route fallbacks.
+function PageLoader({ minHeight = '80vh', children }) {
+  return (
+    <div
+      role="status"
+      aria-label="Loading"
+      style={{ minHeight, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-main)', color: 'var(--text-primary)' }}
+    >
+      <CloudLoader />
+      {children}
+    </div>
+  );
+}
+
 export function App() {
   const { user, loading, logout } = useAuth();
   const [currentView, setCurrentView] = useState('home');
@@ -47,7 +61,7 @@ export function App() {
     return (
       <div className="app-container">
         <Navbar currentView={currentView} setCurrentView={setCurrentView} onGoHome={handleGoHome} />
-        <Suspense fallback={<div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#030712' }}><CloudLoader /></div>}>
+        <Suspense fallback={<PageLoader minHeight="80vh" />}>
           <PublicTeacherProfile
             teacherId={teacherIdentifier}
             onBack={handleGoHome}
@@ -63,7 +77,7 @@ export function App() {
     return (
       <div className="app-container">
         <Navbar currentView={currentView} setCurrentView={setCurrentView} onGoHome={handleGoHome} />
-        <Suspense fallback={<div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#030712' }}><CloudLoader /></div>}>
+        <Suspense fallback={<PageLoader minHeight="80vh" />}>
           <Roadmap onBack={handleGoHome} />
         </Suspense>
         <ScrollToTopButton />
@@ -75,11 +89,11 @@ export function App() {
     return (
       <div className="app-container">
         <Navbar currentView={currentView} setCurrentView={setCurrentView} onGoHome={handleGoHome} />
-        <div style={{ flex: 1, minHeight: '80vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#030712', color: '#fff', padding: '30px' }}>
+        <div style={{ flex: 1, minHeight: '80vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-main)', color: 'var(--text-primary)', padding: '30px' }}>
           <h2 style={{ fontSize: '26px', fontWeight: 800, marginBottom: '8px', letterSpacing: '-0.5px' }}>Campus Community Tags Marquee</h2>
-          <p style={{ color: '#94a3b8', fontSize: '14px', marginBottom: '32px' }}>Infinite auto-scrolling with fade mask & pause on hover</p>
+          <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginBottom: '32px' }}>Infinite auto-scrolling with fade mask & pause on hover</p>
           
-          <div style={{ width: '100%', maxWidth: '850px', padding: '24px 0', borderTop: '1px solid rgba(255,255,255,0.1)', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+          <div style={{ width: '100%', maxWidth: '850px', padding: '24px 0', borderTop: '1px solid var(--border-light)', borderBottom: '1px solid var(--border-light)' }}>
             <Marquee pauseOnHover={true} duration={22}>
               {Object.values(TAG_THEMES).map(theme => (
                 <span 
@@ -116,12 +130,11 @@ export function App() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#030712', color: '#f8fafc' }}>
-        <CloudLoader />
-        <p style={{ marginTop: '16px', fontSize: '14px', fontWeight: 600, color: '#94a3b8', letterSpacing: '0.4px' }}>
-          Loading Campus Feedback Portal...
+      <PageLoader minHeight="100vh">
+        <p style={{ marginTop: '16px', fontSize: '14px', fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.4px' }}>
+          Loading RateProf…
         </p>
-      </div>
+      </PageLoader>
     );
   }
 
@@ -138,7 +151,7 @@ export function App() {
   // Logged in but profile not complete
   if (!user.isProfileComplete) {
     return (
-      <Suspense fallback={<div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#030712' }}><CloudLoader /></div>}>
+      <Suspense fallback={<PageLoader minHeight="100vh" />}>
         {user.role === 'STUDENT' ? <StudentOnboarding /> : <TeacherOnboarding />}
       </Suspense>
     );
@@ -148,7 +161,7 @@ export function App() {
   return (
     <div className="app-container">
       <Navbar currentView={currentView} setCurrentView={setCurrentView} onGoHome={handleGoHome} />
-      <Suspense fallback={<div style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><CloudLoader /></div>}>
+      <Suspense fallback={<PageLoader minHeight="70vh" />}>
         {user.role === 'ADMIN' ? (
           <AdminDashboard onGoHome={handleGoHome} />
         ) : user.role === 'STUDENT' ? (

@@ -1,13 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   X, Copy, Check, Share2, ExternalLink, MessageCircle, Globe, Send, Sparkles 
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { teacherInitials } from './TeacherAvatar';
+import { useModalA11y } from '../hooks/useModalA11y';
 
 export const ShareProfileModal = ({ teacher, isOpen, onClose }) => {
-  if (!isOpen || !teacher) return null;
-
   const [copied, setCopied] = useState(false);
+  const dialogRef = useRef(null);
+  useModalA11y(dialogRef, Boolean(isOpen && teacher), onClose);
+
+  if (!isOpen || !teacher) return null;
 
   const teacherId = teacher.id || teacher.userId || teacher.user?.id;
   const shareUrl = `${window.location.origin}/teacher/${encodeURIComponent(teacherId)}`;
@@ -58,20 +62,12 @@ export const ShareProfileModal = ({ teacher, isOpen, onClose }) => {
   };
 
   const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`;
-  const redditUrl = `https://www.reddit.com/submit?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(`RateProf: Student Reviews & Insights for ${teacherName} (${teacherDept})`)}`;
-  const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
 
-  const initials = teacherName
-    .split(' ')
-    .filter(Boolean)
-    .map(p => p[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
+  const initials = teacherInitials(teacher);
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="share-profile-title" className="modal-content" onClick={(e) => e.stopPropagation()}>
         
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -89,7 +85,7 @@ export const ShareProfileModal = ({ teacher, isOpen, onClose }) => {
               <Share2 size={20} />
             </div>
             <div>
-              <h3 className="modal-title">
+              <h3 id="share-profile-title" className="modal-title">
                 Share Professor Profile
               </h3>
               <span style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginTop: '2px', display: 'block' }}>
@@ -97,7 +93,7 @@ export const ShareProfileModal = ({ teacher, isOpen, onClose }) => {
               </span>
             </div>
           </div>
-          <button className="btn btn-subtle" onClick={onClose} style={{ padding: '8px' }}>
+          <button className="btn btn-subtle" onClick={onClose} style={{ padding: '8px' }} aria-label="Close">
             <X size={16} />
           </button>
         </div>
@@ -196,7 +192,7 @@ export const ShareProfileModal = ({ teacher, isOpen, onClose }) => {
             <label style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '10px', display: 'block' }}>
               Quick Share Channels
             </label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px' }}>
               {/* WhatsApp */}
               <a
                 href={whatsappUrl}
@@ -208,9 +204,9 @@ export const ShareProfileModal = ({ teacher, isOpen, onClose }) => {
                   gap: '10px',
                   padding: '12px 14px',
                   borderRadius: 'var(--radius-sm)',
-                  background: '#f0fdf4',
-                  border: '1px solid #bbf7d0',
-                  color: '#166534',
+                  background: 'color-mix(in srgb, #25D366 12%, var(--bg-card))',
+                  border: '1px solid color-mix(in srgb, #25D366 35%, transparent)',
+                  color: 'var(--text-primary)',
                   textDecoration: 'none',
                   fontSize: '13px',
                   fontWeight: 600,
@@ -232,7 +228,7 @@ export const ShareProfileModal = ({ teacher, isOpen, onClose }) => {
                 </div>
                 <div>
                   <div style={{ fontWeight: 600 }}>WhatsApp</div>
-                  <div style={{ fontSize: '11px', color: '#15803d' }}>Batch & Lab Groups</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Batch & Lab Groups</div>
                 </div>
               </a>
 

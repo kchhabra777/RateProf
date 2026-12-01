@@ -111,21 +111,27 @@ export function CommandMenu({
         display: "flex",
         alignItems: "flex-start",
         justifyContent: "center",
-        paddingTop: "14vh",
-        animation: "fadeIn 0.15s ease-out"
+        padding: "14vh 16px 16px",
+        boxSizing: "border-box",
+        animation: "commandMenuFadeIn 0.15s ease-out"
       }}
       onClick={onClose}
     >
+      <style>{`@keyframes commandMenuFadeIn { from { opacity: 0 } to { opacity: 1 } }`}</style>
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search"
         style={{
           width: "100%",
           maxWidth: "620px",
-          backgroundColor: "#0b0f19",
-          border: "1px solid rgba(255, 255, 255, 0.15)",
+          background: "var(--bg-card)",
+          border: "1px solid var(--border-light)",
           borderRadius: "16px",
-          boxShadow: "0 25px 70px rgba(0,0,0,0.85), 0 0 40px rgba(168, 85, 247, 0.15)",
+          boxShadow: "var(--shadow-lg)",
           overflow: "hidden",
-          color: "#f8fafc"
+          color: "var(--text-primary)",
+          fontFamily: "var(--font-body)"
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -135,11 +141,11 @@ export function CommandMenu({
             display: "flex",
             alignItems: "center",
             padding: "16px 20px",
-            borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+            borderBottom: "1px solid var(--border-light)",
             gap: "12px"
           }}
         >
-          <Search size={18} color="#a855f7" />
+          <Search size={18} color="var(--primary)" />
           <input
             ref={inputRef}
             type="text"
@@ -154,7 +160,8 @@ export function CommandMenu({
               background: "transparent",
               border: "none",
               outline: "none",
-              color: "#ffffff",
+              color: "inherit",
+              fontFamily: "inherit",
               fontSize: "15px",
               fontWeight: 500
             }}
@@ -163,9 +170,9 @@ export function CommandMenu({
             style={{
               padding: "2px 8px",
               borderRadius: "6px",
-              backgroundColor: "rgba(255, 255, 255, 0.08)",
-              border: "1px solid rgba(255, 255, 255, 0.15)",
-              color: "#94a3b8",
+              backgroundColor: "var(--bg-card-subtle)",
+              border: "1px solid var(--border-light)",
+              color: "var(--text-muted)",
               fontSize: "11px",
               fontWeight: 700,
               fontFamily: "monospace"
@@ -178,7 +185,7 @@ export function CommandMenu({
         {/* Results List */}
         <div style={{ maxHeight: "360px", overflowY: "auto", padding: "8px" }}>
           {allResults.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 20px", color: "#64748b" }}>
+            <div style={{ textAlign: "center", padding: "40px 20px", color: "var(--text-muted)" }}>
               <p style={{ margin: 0, fontSize: "14px" }}>No matching professors or actions found.</p>
             </div>
           ) : (
@@ -195,8 +202,8 @@ export function CommandMenu({
                     justifyContent: "space-between",
                     padding: "10px 14px",
                     borderRadius: "10px",
-                    backgroundColor: isSelected ? "rgba(168, 85, 247, 0.15)" : "transparent",
-                    border: isSelected ? "1px solid rgba(168, 85, 247, 0.35)" : "1px solid transparent",
+                    backgroundColor: isSelected ? "var(--primary-subtle)" : "transparent",
+                    border: isSelected ? "1px solid var(--primary-border)" : "1px solid transparent",
                     cursor: "pointer",
                     transition: "all 0.12s ease"
                   }}
@@ -212,20 +219,20 @@ export function CommandMenu({
                         width: "32px",
                         height: "32px",
                         borderRadius: "8px",
-                        backgroundColor: isSelected ? "rgba(168, 85, 247, 0.3)" : "rgba(255, 255, 255, 0.05)",
+                        backgroundColor: isSelected ? "var(--bg-card)" : "var(--bg-card-subtle)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        color: isSelected ? "#c084fc" : "#94a3b8"
+                        color: isSelected ? "var(--primary)" : "var(--text-muted)"
                       }}
                     >
                       <Icon size={16} />
                     </div>
                     <div>
-                      <div style={{ fontSize: "14px", fontWeight: 600, color: "#f8fafc" }}>
+                      <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)" }}>
                         {item.title}
                       </div>
-                      <div style={{ fontSize: "12px", color: "#94a3b8" }}>
+                      <div style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
                         {item.subtitle}
                       </div>
                     </div>
@@ -239,14 +246,14 @@ export function CommandMenu({
                           fontWeight: 700,
                           padding: "2px 8px",
                           borderRadius: "6px",
-                          backgroundColor: "rgba(255, 255, 255, 0.06)",
-                          color: "#cbd5e1"
+                          backgroundColor: "var(--bg-card-subtle)",
+                          color: "var(--text-secondary)"
                         }}
                       >
                         {item.badge}
                       </span>
                     )}
-                    {isSelected && <CornerDownLeft size={13} color="#c084fc" />}
+                    {isSelected && <CornerDownLeft size={13} color="var(--primary)" />}
                   </div>
                 </div>
               );
@@ -261,9 +268,9 @@ export function CommandMenu({
             alignItems: "center",
             justifyContent: "space-between",
             padding: "10px 16px",
-            borderTop: "1px solid rgba(255, 255, 255, 0.06)",
+            borderTop: "1px solid var(--border-light)",
             fontSize: "11.5px",
-            color: "#64748b"
+            color: "var(--text-muted)"
           }}
         >
           <div style={{ display: "flex", gap: "12px" }}>
@@ -271,7 +278,7 @@ export function CommandMenu({
             <span>↵ Select</span>
             <span>ESC Close</span>
           </div>
-          <span style={{ color: "#a855f7", fontWeight: 600 }}>Campus Spotlight</span>
+          <span style={{ color: "var(--primary)", fontWeight: 600 }}>Campus Spotlight</span>
         </div>
       </div>
     </div>,

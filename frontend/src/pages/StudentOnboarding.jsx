@@ -174,8 +174,8 @@ export const StudentOnboarding = () => {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 16px', background: 'var(--bg-main)' }}>
       {/* Top Bar with Sign Out / Switch Account */}
-      <div style={{ width: '100%', maxWidth: '480px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-        <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+      <div style={{ width: '100%', maxWidth: '480px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+        <span style={{ fontSize: '12px', color: 'var(--text-secondary)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           Signed in as: <strong style={{ color: 'var(--text-primary)' }}>{user?.email || 'Student'}</strong>
         </span>
         <button
@@ -184,9 +184,11 @@ export const StudentOnboarding = () => {
           style={{
             background: 'transparent',
             border: 'none',
-            color: '#ef4444',
+            color: 'var(--primary)',
             fontSize: '13px',
             fontWeight: 600,
+            fontFamily: 'inherit',
+            flexShrink: 0,
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
@@ -201,7 +203,7 @@ export const StudentOnboarding = () => {
         </button>
       </div>
 
-      <div className="card" style={{ maxWidth: '480px', width: '100%', padding: '32px', borderRadius: 'var(--radius-lg)' }}>
+      <div className="card" style={{ maxWidth: '480px', width: '100%', padding: 'clamp(18px, 5vw, 32px)', borderRadius: 'var(--radius-lg)' }}>
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <div className="badge badge-student" style={{ fontSize: '13px', marginBottom: '12px' }}>
             <GraduationCap size={15} />
@@ -253,9 +255,9 @@ export const StudentOnboarding = () => {
                 marginTop: '6px',
                 padding: '6px 10px',
                 borderRadius: '6px',
-                background: 'rgba(16, 185, 129, 0.1)',
-                border: '1px solid rgba(16, 185, 129, 0.25)',
-                color: '#10b981',
+                background: 'var(--badge-verified-bg)',
+                border: '1px solid var(--badge-verified-border)',
+                color: 'var(--badge-verified-text)',
                 fontSize: '12px',
                 fontWeight: 600
               }}>

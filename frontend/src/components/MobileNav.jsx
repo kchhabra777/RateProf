@@ -5,9 +5,9 @@ export const MobileNav = ({ activeTab, setActiveTab }) => {
   return (
     <>
       {/* Spacer to prevent content from hiding behind the fixed bottom nav */}
-      <div className="mobile-nav-spacer" style={{ height: '70px', display: 'none' }}></div>
+      <div className="mobile-nav-spacer" style={{ height: 'calc(70px + env(safe-area-inset-bottom, 0px))', display: 'none' }}></div>
       
-      <div className="mobile-nav" style={{
+      <nav className="mobile-nav" aria-label="Primary" style={{
         position: 'fixed',
         bottom: 0,
         left: 0,
@@ -17,8 +17,9 @@ export const MobileNav = ({ activeTab, setActiveTab }) => {
         display: 'none', // Hidden on desktop, overridden by CSS
         justifyContent: 'space-around',
         alignItems: 'center',
-        padding: '10px 0',
-        zIndex: 100,
+        padding: '10px 0 calc(10px + env(safe-area-inset-bottom, 0px))',
+        // Below .modal-backdrop (z-index 100) so open modals always cover the bar
+        zIndex: 90,
         boxShadow: '0 -4px 12px rgba(0,0,0,0.05)'
       }}>
         <NavButton 
@@ -29,7 +30,7 @@ export const MobileNav = ({ activeTab, setActiveTab }) => {
         />
         <NavButton 
           icon={<HeartHandshake size={22} />} 
-          label="Ask & Discuss" 
+          label="Discuss" 
           isActive={activeTab === 'feed'} 
           onClick={() => setActiveTab('feed')} 
         />
@@ -45,18 +46,8 @@ export const MobileNav = ({ activeTab, setActiveTab }) => {
           isActive={activeTab === 'profile'} 
           onClick={() => setActiveTab('profile')} 
         />
-      </div>
-      
-      <style dangerouslySetInnerHTML={{__html: `
-        @media (max-width: 768px) {
-          .mobile-nav {
-            display: flex !important;
-          }
-          .mobile-nav-spacer {
-            display: block !important;
-          }
-        }
-      `}} />
+      </nav>
+      {/* Visibility is controlled in index.css at the same breakpoint (640px) that hides .desktop-tabs */}
     </>
   );
 };
@@ -64,7 +55,9 @@ export const MobileNav = ({ activeTab, setActiveTab }) => {
 const NavButton = ({ icon, label, isActive, onClick }) => {
   return (
     <button
+      type="button"
       onClick={onClick}
+      aria-current={isActive ? 'page' : undefined}
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -75,7 +68,11 @@ const NavButton = ({ icon, label, isActive, onClick }) => {
         color: isActive ? 'var(--primary)' : 'var(--text-muted)',
         cursor: 'pointer',
         transition: 'color 0.2s ease',
-        width: '60px'
+        flex: 1,
+        minWidth: 0,
+        minHeight: 48,
+        justifyContent: 'center',
+        fontFamily: 'inherit'
       }}
     >
       <div style={{
@@ -85,8 +82,10 @@ const NavButton = ({ icon, label, isActive, onClick }) => {
         {icon}
       </div>
       <span style={{ 
-        fontSize: '10px', 
-        fontWeight: isActive ? 700 : 500 
+        fontSize: '11px',
+        lineHeight: 1.2,
+        whiteSpace: 'nowrap',
+        fontWeight: isActive ? 700 : 500
       }}>
         {label}
       </span>

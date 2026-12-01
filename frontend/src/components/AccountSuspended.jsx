@@ -154,7 +154,7 @@ export function AccountSuspended({ user, onLogout }) {
             <ul style={{ margin: 0, paddingLeft: '20px', color: '#cbd5e1' }}>
               <li>Submitting course or faculty evaluations</li>
               <li>Voting, commenting, or interacting with feedback threads</li>
-              <li>Accessing the student portal features</li>
+              <li>{role === 'TEACHER' ? 'Accessing faculty portal features' : 'Accessing the student portal features'}</li>
             </ul>
           </div>
 

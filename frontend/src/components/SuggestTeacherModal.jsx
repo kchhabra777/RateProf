@@ -1,13 +1,30 @@
 import React, { useState, useRef } from 'react';
 import { api } from '../api/client';
+import { useModalA11y } from '../hooks/useModalA11y';
 import { 
   Sparkles, Crown, X, CheckCircle2, AlertCircle, BookOpen, 
   Layers, Hash, Users, Briefcase, FileText, ChevronDown, 
   User, Building2, MapPin, Globe, Image, Check, Clock, Upload, Trash2, ExternalLink
 } from 'lucide-react';
 
-export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, studentBatch = '', onSuccess }) => {
-  if (!isOpen || !teacher) return null;
+// Theme-aware accent text: the bright tints are mixed toward the theme's text colour,
+// so they darken on the light card and stay bright on the dark one.
+const tint = (hex) => `color-mix(in srgb, ${hex} 65%, var(--text-primary))`;
+const AMBER_TEXT = `var(--warn-text, ${tint('#f59e0b')})`;
+const GREEN_TEXT = tint('#10b981');
+const BLUE_TEXT = tint('#3b82f6');
+const INDIGO_TEXT = tint('#818cf8');
+const RED_TEXT = tint('#ef4444');
+const VIOLET_TEXT = tint('#8b5cf6');
+
+export const SuggestTeacherModal = (props) => {
+  if (!props.isOpen || !props.teacher) return null;
+  return <SuggestTeacherModalDialog {...props} />;
+};
+
+const SuggestTeacherModalDialog = ({ teacher, onClose, isCR = false, studentBatch = '', onSuccess }) => {
+  const dialogRef = useRef(null);
+  useModalA11y(dialogRef, true, onClose);
 
   const teacherCourses = teacher.courses || teacher.offerings || [];
   const primaryCourse = teacherCourses[0] || {};
@@ -85,10 +102,10 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
 
   const getLtpBadge = (ltp) => {
     switch(ltp) {
-      case 'L': return { label: 'Lecture (L)', bg: 'rgba(59, 130, 246, 0.15)', text: '#60a5fa', border: 'rgba(59, 130, 246, 0.35)', icon: '📖' };
-      case 'P': return { label: 'Practical (P)', bg: 'rgba(16, 185, 129, 0.15)', text: '#34d399', border: 'rgba(16, 185, 129, 0.35)', icon: '🧪' };
-      case 'T': return { label: 'Tutorial (T)', bg: 'rgba(245, 158, 11, 0.15)', text: '#fbbf24', border: 'rgba(245, 158, 11, 0.35)', icon: '✏️' };
-      default: return { label: ltp, bg: 'var(--border-light)', text: '#fff', border: 'rgba(255, 255, 255, 0.2)', icon: '📌' };
+      case 'L': return { label: 'Lecture (L)', bg: 'rgba(59, 130, 246, 0.15)', text: BLUE_TEXT, border: 'rgba(59, 130, 246, 0.35)', icon: '📖' };
+      case 'P': return { label: 'Practical (P)', bg: 'rgba(16, 185, 129, 0.15)', text: GREEN_TEXT, border: 'rgba(16, 185, 129, 0.35)', icon: '🧪' };
+      case 'T': return { label: 'Tutorial (T)', bg: 'rgba(245, 158, 11, 0.15)', text: AMBER_TEXT, border: 'rgba(245, 158, 11, 0.35)', icon: '✏️' };
+      default: return { label: ltp, bg: 'var(--border-light)', text: 'var(--text-primary)', border: 'var(--border-subtle)', icon: '📌' };
     }
   };
 
@@ -190,20 +207,29 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="suggest-teacher-title"
+        className="modal-content"
+        style={{ padding: 0, display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}
+        onClick={(e) => e.stopPropagation()}
+      >
 
         {/* Close button */}
         <button 
           onClick={onClose}
+          aria-label="Close"
           style={{
             position: 'absolute', top: '18px', right: '18px',
-            background: 'var(--bg-main)', border: '1px solid rgba(255, 255, 255, 0.1)', 
+            background: 'var(--bg-main)', border: '1px solid var(--border-light)', 
             color: 'var(--text-secondary)', borderRadius: '50%', width: '34px', height: '34px',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             cursor: 'pointer', zIndex: 10, transition: 'all 0.2s ease'
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
+            e.currentTarget.style.background = 'var(--bg-card-subtle)';
             e.currentTarget.style.color = 'var(--text-primary)';
           }}
           onMouseLeave={(e) => {
@@ -215,7 +241,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
         </button>
 
         {/* Modal Header */}
-        <div style={{ padding: '24px 28px 16px', borderBottom: '1px solid rgba(255, 255, 255, 0.07)' }}>
+        <div style={{ padding: '24px 60px 16px clamp(16px, 5vw, 28px)', borderBottom: '1px solid var(--border-light)', flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '14px' }}>
             <div style={{
               width: '44px', height: '44px', borderRadius: '13px',
@@ -224,20 +250,20 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                 : 'linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(185, 28, 28, 0.35))',
               border: isCR ? '1px solid rgba(245, 158, 11, 0.4)' : '1px solid rgba(239, 68, 68, 0.35)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: isCR ? '#fbbf24' : '#ef4444',
+              color: isCR ? AMBER_TEXT : '#ef4444',
               boxShadow: isCR ? '0 4px 16px rgba(245, 158, 11, 0.15)' : '0 4px 16px rgba(239, 68, 68, 0.15)'
             }}>
               {isCR ? <Crown size={22} /> : <Sparkles size={22} />}
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h3 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+                <h3 id="suggest-teacher-title" style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
                   {isCR ? "CR Faculty & Curriculum Portal" : "Faculty & Course Verification"}
                 </h3>
                 {isCR && (
                   <span style={{ 
                     fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em',
-                    background: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24', 
+                    background: 'rgba(245, 158, 11, 0.15)', color: AMBER_TEXT, 
                     border: '1px solid rgba(245, 158, 11, 0.3)', padding: '2px 7px', borderRadius: '6px' 
                   }}>
                     CR Priority
@@ -245,7 +271,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                 )}
               </div>
               <span style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '2px', display: 'block' }}>
-                Curating information for <strong style={{ color: '#f4f4f5' }}>{teacher.fullName}</strong>
+                Curating information for <strong style={{ color: 'var(--text-primary)' }}>{teacher.fullName}</strong>
               </span>
             </div>
           </div>
@@ -254,7 +280,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
           <div style={{ 
             display: 'flex', gap: '6px', marginTop: '16px', 
             background: 'var(--bg-card-subtle)', padding: '4px', borderRadius: '12px',
-            border: '1px solid rgba(255, 255, 255, 0.06)'
+            border: '1px solid var(--border-light)'
           }}>
             <button
               type="button"
@@ -290,14 +316,14 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
         </div>
 
         {/* Scrollable Content */}
-        <div style={{ padding: '22px 28px', overflowY: 'auto', flex: 1 }}>
+        <div style={{ padding: '22px clamp(16px, 5vw, 28px)', overflowY: 'auto', flex: 1, minHeight: 0 }}>
           {/* CR Highlight Banner */}
           {isCR && (
             <div style={{
               marginBottom: '18px', padding: '12px 15px', borderRadius: '12px',
               background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.04) 100%)',
               border: '1px solid rgba(245, 158, 11, 0.25)',
-              display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12.5px', color: '#fbbf24'
+              display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12.5px', color: AMBER_TEXT
             }}>
               <Crown size={18} style={{ flexShrink: 0, color: '#f59e0b' }} />
               <div>
@@ -310,7 +336,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
             <div style={{
               padding: '12px 16px', borderRadius: '12px',
               background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.25)',
-              color: '#f87171', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px'
+              color: RED_TEXT, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px'
             }}>
               <AlertCircle size={18} style={{ flexShrink: 0 }} />
               <span>{error}</span>
@@ -325,7 +351,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                 <div style={{
                   padding: '20px', borderRadius: '16px',
                   background: 'var(--bg-main)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  border: '1px solid var(--border-light)',
                   boxShadow: '0 8px 30px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
                 }}>
                   {/* Card Section Header */}
@@ -351,7 +377,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                     </div>
                     {isCR && (
                       <span style={{ 
-                        background: 'rgba(245, 158, 11, 0.12)', color: '#fbbf24', 
+                        background: 'rgba(245, 158, 11, 0.12)', color: AMBER_TEXT, 
                         border: '1px solid rgba(245, 158, 11, 0.3)', fontSize: '11px', fontWeight: 600,
                         padding: '3px 8px', borderRadius: '6px'
                       }}>
@@ -368,9 +394,9 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                         <span>Select Course Offering to Correct (or Add New):</span>
                       </span>
                       {selectedCourseId !== 'NEW_COURSE' ? (
-                        <span style={{ fontSize: '11px', color: '#60a5fa', fontWeight: 500 }}>Editing Existing</span>
+                        <span style={{ fontSize: '11px', color: BLUE_TEXT, fontWeight: 500 }}>Editing Existing</span>
                       ) : (
-                        <span style={{ fontSize: '11px', color: '#34d399', fontWeight: 500 }}>New Course</span>
+                        <span style={{ fontSize: '11px', color: GREEN_TEXT, fontWeight: 500 }}>New Course</span>
                       )}
                     </label>
 
@@ -381,9 +407,9 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                           fontSize: '13.5px',
                           padding: '10px 36px 10px 14px',
                           background: 'var(--bg-card-subtle)',
-                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          border: '1px solid var(--border-light)',
                           borderRadius: '10px',
-                          color: '#f4f4f5',
+                          color: 'var(--text-primary)',
                           outline: 'none',
                           cursor: 'pointer',
                           appearance: 'none',
@@ -412,11 +438,11 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                           }
                         }}
                       >
-                        <option value="NEW_COURSE" style={{ background: '#18181b', color: '#34d399' }}>
+                        <option value="NEW_COURSE">
                           ➕ Suggest New Course / Batch
                         </option>
                         {teacherCourses.map((c) => (
-                          <option key={c.id} value={c.id} style={{ background: '#18181b', color: '#f4f4f5' }}>
+                          <option key={c.id} value={c.id}>
                             {c.courseCode} — {c.courseName || c.courseCode} [{c.ltp || 'L'}]
                           </option>
                         ))}
@@ -432,11 +458,11 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                   </div>
 
                   {/* Course Code & LTP Segmented Grid */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.3fr', gap: '14px', marginBottom: '14px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '14px', marginBottom: '14px' }}>
                     {/* Course Code */}
                     <div>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '7px', fontWeight: 600 }}>
-                        <Hash size={13} color="#a1a1aa" />
+                        <Hash size={13} color="var(--text-muted)" />
                         <span>Course Code</span>
                       </label>
                       <div style={{ position: 'relative' }}>
@@ -450,7 +476,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                             letterSpacing: '0.04em',
                             padding: '10px 14px',
                             background: 'var(--bg-card-subtle)',
-                            border: '1px solid rgba(255, 255, 255, 0.12)',
+                            border: '1px solid var(--border-light)',
                             borderRadius: '10px',
                             color: 'var(--text-primary)',
                             outline: 'none',
@@ -462,7 +488,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                             e.target.style.boxShadow = '0 0 0 3px rgba(239, 68, 68, 0.15), inset 0 1px 3px rgba(0, 0, 0, 0.4)';
                           }}
                           onBlur={(e) => {
-                            e.target.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+                            e.target.style.borderColor = 'var(--border-light)';
                             e.target.style.boxShadow = 'inset 0 1px 3px rgba(0, 0, 0, 0.4)';
                           }}
                           placeholder="e.g. UCS553"
@@ -475,19 +501,19 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                     {/* Class Type LTP Tactile Segmented Control */}
                     <div>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '7px', fontWeight: 600 }}>
-                        <Clock size={13} color="#a1a1aa" />
+                        <Clock size={13} color="var(--text-muted)" />
                         <span>Class Type (LTP)</span>
                       </label>
                       <div style={{
                         display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '4px',
                         background: 'var(--bg-card-subtle)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
+                        border: '1px solid var(--border-light)',
                         padding: '3px', borderRadius: '10px'
                       }}>
                         {[
-                          { val: 'L', label: 'Lec', full: 'Lecture', color: '#60a5fa', activeBg: 'rgba(59, 130, 246, 0.2)', border: 'rgba(59, 130, 246, 0.4)' },
-                          { val: 'P', label: 'Lab', full: 'Practical', color: '#34d399', activeBg: 'rgba(16, 185, 129, 0.2)', border: 'rgba(16, 185, 129, 0.4)' },
-                          { val: 'T', label: 'Tut', full: 'Tutorial', color: '#fbbf24', activeBg: 'rgba(245, 158, 11, 0.2)', border: 'rgba(245, 158, 11, 0.4)' }
+                          { val: 'L', label: 'Lec', full: 'Lecture', color: BLUE_TEXT, activeBg: 'rgba(59, 130, 246, 0.2)', border: 'rgba(59, 130, 246, 0.4)' },
+                          { val: 'P', label: 'Lab', full: 'Practical', color: GREEN_TEXT, activeBg: 'rgba(16, 185, 129, 0.2)', border: 'rgba(16, 185, 129, 0.4)' },
+                          { val: 'T', label: 'Tut', full: 'Tutorial', color: AMBER_TEXT, activeBg: 'rgba(245, 158, 11, 0.2)', border: 'rgba(245, 158, 11, 0.4)' }
                         ].map((opt) => {
                           const isActive = courseLtp === opt.val;
                           return (
@@ -524,7 +550,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                   {/* Course Title */}
                   <div style={{ marginBottom: '14px' }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '7px', fontWeight: 600 }}>
-                      <FileText size={13} color="#a1a1aa" />
+                      <FileText size={13} color="var(--text-muted)" />
                       <span>Course Title</span>
                       <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 400 }}>(Optional)</span>
                     </label>
@@ -535,7 +561,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                         fontSize: '13.5px',
                         padding: '10px 14px',
                         background: 'var(--bg-card-subtle)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
+                        border: '1px solid var(--border-light)',
                         borderRadius: '10px',
                         color: 'var(--text-primary)',
                         outline: 'none',
@@ -547,7 +573,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                         e.target.style.boxShadow = '0 0 0 3px rgba(239, 68, 68, 0.15), inset 0 1px 3px rgba(0, 0, 0, 0.4)';
                       }}
                       onBlur={(e) => {
-                        e.target.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+                        e.target.style.borderColor = 'var(--border-light)';
                         e.target.style.boxShadow = 'inset 0 1px 3px rgba(0, 0, 0, 0.4)';
                       }}
                       placeholder="e.g. ENTERPRISE WEB APPLICATION"
@@ -557,10 +583,10 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                   </div>
 
                   {/* Batch & Branch Grid */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '14px' }}>
                     <div>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '7px', fontWeight: 600 }}>
-                        <Users size={13} color="#a1a1aa" />
+                        <Users size={13} color="var(--text-muted)" />
                         <span>Batch Taught</span>
                       </label>
                       <input
@@ -572,7 +598,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                           fontWeight: 600,
                           padding: '10px 14px',
                           background: 'var(--bg-card-subtle)',
-                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          border: '1px solid var(--border-light)',
                           borderRadius: '10px',
                           color: 'var(--text-primary)',
                           outline: 'none',
@@ -584,7 +610,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                           e.target.style.boxShadow = '0 0 0 3px rgba(239, 68, 68, 0.15), inset 0 1px 3px rgba(0, 0, 0, 0.4)';
                         }}
                         onBlur={(e) => {
-                          e.target.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+                          e.target.style.borderColor = 'var(--border-light)';
                           e.target.style.boxShadow = 'inset 0 1px 3px rgba(0, 0, 0, 0.4)';
                         }}
                         placeholder="e.g. 3C75 or ALL"
@@ -594,7 +620,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                     </div>
                     <div>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '7px', fontWeight: 600 }}>
-                        <Briefcase size={13} color="#a1a1aa" />
+                        <Briefcase size={13} color="var(--text-muted)" />
                         <span>Branch Taught</span>
                       </label>
                       <input
@@ -606,7 +632,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                           fontWeight: 600,
                           padding: '10px 14px',
                           background: 'var(--bg-card-subtle)',
-                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          border: '1px solid var(--border-light)',
                           borderRadius: '10px',
                           color: 'var(--text-primary)',
                           outline: 'none',
@@ -618,7 +644,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                           e.target.style.boxShadow = '0 0 0 3px rgba(239, 68, 68, 0.15), inset 0 1px 3px rgba(0, 0, 0, 0.4)';
                         }}
                         onBlur={(e) => {
-                          e.target.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+                          e.target.style.borderColor = 'var(--border-light)';
                           e.target.style.boxShadow = 'inset 0 1px 3px rgba(0, 0, 0, 0.4)';
                         }}
                         placeholder="e.g. COE"
@@ -635,7 +661,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                       padding: '12px 14px',
                       borderRadius: '12px',
                       background: 'var(--bg-main)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      border: '1px solid var(--border-light)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
@@ -656,7 +682,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                           {courseCode.trim() || "CODE"}
                         </span>
                         <span style={{ 
-                          fontSize: '13px', fontWeight: 600, color: '#f4f4f5', 
+                          fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', 
                           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' 
                         }}>
                           {courseName.trim() || "Course Name"}
@@ -674,7 +700,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                         {courseBatch.trim() && (
                           <span style={{
                             fontSize: '11px', fontWeight: 600,
-                            background: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24', border: '1px solid rgba(245, 158, 11, 0.3)',
+                            background: 'rgba(245, 158, 11, 0.15)', color: AMBER_TEXT, border: '1px solid rgba(245, 158, 11, 0.3)',
                             padding: '2px 7px', borderRadius: '6px'
                           }}>
                             {courseBatch.trim()}
@@ -683,7 +709,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                         {courseBranch.trim() && (
                           <span style={{
                             fontSize: '11px', fontWeight: 600,
-                            background: 'rgba(99, 102, 241, 0.15)', color: '#a5b4fc', border: '1px solid rgba(99, 102, 241, 0.3)',
+                            background: 'rgba(99, 102, 241, 0.15)', color: INDIGO_TEXT, border: '1px solid rgba(99, 102, 241, 0.3)',
                             padding: '2px 7px', borderRadius: '6px'
                           }}>
                             {courseBranch.trim()}
@@ -706,7 +732,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                       fontSize: '13px',
                       padding: '10px 14px',
                       background: 'var(--bg-card-subtle)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      border: '1px solid var(--border-light)',
                       borderRadius: '10px',
                       color: 'var(--text-primary)',
                       outline: 'none'
@@ -725,13 +751,13 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                 <div style={{
                   padding: '20px', borderRadius: '16px',
                   background: 'var(--bg-main)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  border: '1px solid var(--border-light)',
                   boxShadow: '0 8px 30px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
                 }}>
                   {Boolean(teacher.fullName || teacher.name) && Boolean(teacher.department) && Boolean(teacher.roomNumber) && Boolean(teacher.linkedIn) && Boolean(teacher.thaparProfileUrl) && Boolean(teacher.photoUrl) && (
                     <div style={{ textAlign: 'center', padding: '20px 10px', color: 'var(--text-secondary)', fontSize: '13px' }}>
                       <CheckCircle2 size={36} color="#10b981" style={{ margin: '0 auto 12px' }} />
-                      <div style={{ fontWeight: 600, color: '#f4f4f5', marginBottom: '6px', fontSize: '15px' }}>Profile Fully Verified</div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: '6px', fontSize: '15px' }}>Profile Fully Verified</div>
                       <div>Thank you! All profile details for this professor have already been crowdsourced and approved.</div>
                     </div>
                   )}
@@ -749,7 +775,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                           fontSize: '13.5px',
                           padding: '10px 14px',
                           background: 'var(--bg-card-subtle)',
-                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          border: '1px solid var(--border-light)',
                           borderRadius: '10px',
                           color: 'var(--text-primary)',
                           outline: 'none'
@@ -765,7 +791,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                   {!teacher.department && (
                     <div style={{ marginBottom: '16px' }}>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '7px' }}>
-                        <Building2 size={13} color="#a1a1aa" />
+                        <Building2 size={13} color="var(--text-muted)" />
                         <span>Department</span>
                       </label>
                       <input
@@ -775,7 +801,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                           fontSize: '13.5px',
                           padding: '10px 14px',
                           background: 'var(--bg-card-subtle)',
-                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          border: '1px solid var(--border-light)',
                           borderRadius: '10px',
                           color: 'var(--text-primary)',
                           outline: 'none'
@@ -787,11 +813,11 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                     </div>
                   )}
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '16px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '14px', marginBottom: '16px' }}>
                     {!teacher.roomNumber && (
                       <div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '7px' }}>
-                          <MapPin size={13} color="#a1a1aa" />
+                          <MapPin size={13} color="var(--text-muted)" />
                           <span>Room / Cabin No.</span>
                         </label>
                         <input
@@ -801,7 +827,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                             fontSize: '13.5px',
                             padding: '10px 14px',
                             background: 'var(--bg-card-subtle)',
-                            border: '1px solid rgba(255, 255, 255, 0.12)',
+                            border: '1px solid var(--border-light)',
                             borderRadius: '10px',
                             color: 'var(--text-primary)',
                             outline: 'none'
@@ -815,7 +841,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                     {!teacher.linkedIn && (
                       <div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '7px' }}>
-                          <Globe size={13} color="#a1a1aa" />
+                          <Globe size={13} color="var(--text-muted)" />
                           <span>LinkedIn URL</span>
                         </label>
                         <input
@@ -825,7 +851,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                             fontSize: '13.5px',
                             padding: '10px 14px',
                             background: 'var(--bg-card-subtle)',
-                            border: '1px solid rgba(255, 255, 255, 0.12)',
+                            border: '1px solid var(--border-light)',
                             borderRadius: '10px',
                             color: 'var(--text-primary)',
                             outline: 'none'
@@ -870,8 +896,8 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                           width: '100%',
                           fontSize: '13px',
                           padding: '9px 12px',
-                          background: 'rgba(10, 10, 12, 0.85)',
-                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          background: 'var(--bg-main)',
+                          border: '1px solid var(--border-light)',
                           borderRadius: '9px',
                           color: 'var(--text-primary)',
                           outline: 'none'
@@ -886,7 +912,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                   {!teacher.photoUrl && (
                     <div>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '7px' }}>
-                        <Image size={13} color="#a1a1aa" />
+                        <Image size={13} color="var(--text-muted)" />
                         <span>Upload Photo (Optional)</span>
                       </label>
                       <input
@@ -901,7 +927,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                           display: 'flex', alignItems: 'center', gap: '12px',
                           padding: '10px 14px',
                           background: 'var(--bg-card-subtle)',
-                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          border: '1px solid var(--border-light)',
                           borderRadius: '10px'
                         }}>
                           <img
@@ -910,7 +936,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                             style={{
                               width: '44px', height: '44px',
                               borderRadius: '8px', objectFit: 'cover',
-                              border: '1px solid rgba(255, 255, 255, 0.15)'
+                              border: '1px solid var(--border-subtle)'
                             }}
                           />
                           <span style={{ flex: 1, fontSize: '13px', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -932,7 +958,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                             onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(239, 68, 68, 0.15)'; }}
                             title="Remove photo"
                           >
-                            <Trash2 size={14} color="#f87171" />
+                            <Trash2 size={14} color={RED_TEXT} />
                           </button>
                         </div>
                     ) : (
@@ -942,8 +968,8 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                         style={{
                           width: '100%',
                           padding: '14px',
-                          background: 'rgba(10, 10, 12, 0.5)',
-                          border: '1.5px dashed rgba(255, 255, 255, 0.15)',
+                          background: 'var(--bg-card-subtle)',
+                          border: '1.5px dashed var(--border-subtle)',
                           borderRadius: '10px',
                           color: 'var(--text-muted)',
                           fontSize: '13px',
@@ -951,8 +977,8 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                           transition: 'all 0.2s'
                         }}
-                        onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'rgba(139, 92, 246, 0.5)'; e.currentTarget.style.color = '#a78bfa'; e.currentTarget.style.background = 'rgba(139, 92, 246, 0.06)'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.15)'; e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'rgba(10, 10, 12, 0.5)'; }}
+                        onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'rgba(139, 92, 246, 0.5)'; e.currentTarget.style.color = VIOLET_TEXT; e.currentTarget.style.background = 'rgba(139, 92, 246, 0.06)'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border-subtle)'; e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'var(--bg-card-subtle)'; }}
                       >
                         <Upload size={15} />
                         <span>Click to upload photo</span>
@@ -974,8 +1000,8 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                 style={{
                   flex: 1, padding: '12px', borderRadius: '12px',
                   background: 'var(--bg-main)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  color: '#d4d4d8', fontSize: '14px', fontWeight: 600,
+                  border: '1px solid var(--border-light)',
+                  color: 'var(--text-primary)', fontSize: '14px', fontWeight: 600,
                   cursor: 'pointer', transition: 'all 0.2s'
                 }}
                 onMouseEnter={(e) => e.currentTarget.style.background = 'var(--border-light)'}
@@ -993,7 +1019,7 @@ export const SuggestTeacherModal = ({ teacher, isOpen, onClose, isCR = false, st
                     ? 'linear-gradient(135deg, #d97706 0%, #b45309 100%)' 
                     : 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
                   border: 'none',
-                  color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700,
+                  color: '#ffffff', fontSize: '14px', fontWeight: 700,
                   cursor: submitting ? 'not-allowed' : 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                   boxShadow: isCR 

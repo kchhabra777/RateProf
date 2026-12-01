@@ -77,7 +77,7 @@ export const TeacherDashboard = ({ onGoHome }) => {
       setRatings({
         overallRating: Number(rObj.overallRating) || 0,
         recentRating: Number(rObj.recentRating) || 0,
-        totalReviews: Number(rObj.totalReviews) || revList.length
+        totalReviews: Number(reviewsData.totalReviews) || Number(rObj.totalReviews) || revList.length
       });
       setReviews(revList);
       setHasMoreReviews(revList.length < (reviewsData.totalReviews || 0));
@@ -233,8 +233,8 @@ export const TeacherDashboard = ({ onGoHome }) => {
               <span>Overall Time-Decay Rating</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
-              <span style={{ fontSize: '26px', fontWeight: 800, color: 'var(--text-primary)' }}>
-                {ratings?.overallRating ? ratings.overallRating.toFixed(2) : '0.00'}
+              <span style={{ fontSize: '26px', fontWeight: 800, color: ratings?.overallRating > 0 ? 'var(--star-gold)' : 'var(--text-muted)' }}>
+                {ratings?.overallRating > 0 ? ratings.overallRating.toFixed(1) : '—'}
               </span>
               <StarRating rating={ratings?.overallRating || 0} size={18} />
             </div>
@@ -247,8 +247,8 @@ export const TeacherDashboard = ({ onGoHome }) => {
               <span>Current Semester Score</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
-              <span style={{ fontSize: '26px', fontWeight: 800, color: 'var(--text-primary)' }}>
-                {ratings?.recentRating ? ratings.recentRating.toFixed(2) : '0.00'}
+              <span style={{ fontSize: '26px', fontWeight: 800, color: ratings?.recentRating > 0 ? 'var(--star-gold)' : 'var(--text-muted)' }}>
+                {ratings?.recentRating > 0 ? ratings.recentRating.toFixed(1) : '—'}
               </span>
               <StarRating rating={ratings?.recentRating || 0} size={18} />
             </div>
@@ -261,7 +261,7 @@ export const TeacherDashboard = ({ onGoHome }) => {
               <span>Total Student Reviews</span>
             </div>
             <div style={{ fontSize: '26px', fontWeight: 800, color: 'var(--text-primary)', marginTop: '6px' }}>
-              {reviews.length}
+              {Math.max(ratings?.totalReviews || 0, reviews.length)}
             </div>
             <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Transparent student feedback</span>
           </div>
@@ -308,7 +308,8 @@ export const TeacherDashboard = ({ onGoHome }) => {
                     onClick={() => openEditModal(off)}
                     className="btn btn-subtle btn-sm"
                     title="Edit course offering"
-                    style={{ padding: '6px', color: '#1e293b' }}
+                    aria-label="Edit course offering"
+                    style={{ padding: '8px', color: 'var(--text-secondary)' }}
                   >
                     <Edit2 size={14} />
                   </button>
@@ -316,7 +317,8 @@ export const TeacherDashboard = ({ onGoHome }) => {
                     onClick={() => handleDeleteCourse(off.id, off.courseCode)}
                     className="btn btn-subtle btn-sm"
                     title="Delete course offering"
-                    style={{ padding: '6px', color: '#b91c1c' }}
+                    aria-label="Delete course offering"
+                    style={{ padding: '8px', color: 'var(--primary)' }}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -329,9 +331,9 @@ export const TeacherDashboard = ({ onGoHome }) => {
 
       {/* Student Reviews Feed */}
       <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 700 }}>
-            Student Feedback & Reviews ({reviews.length})
+            Student Feedback & Reviews ({Math.max(ratings?.totalReviews || 0, reviews.length)})
           </h3>
           <span className="badge badge-teacher" style={{ fontSize: '12px' }}>
             Faculty Response Enabled
@@ -359,6 +361,9 @@ export const TeacherDashboard = ({ onGoHome }) => {
             ))}
             {hasMoreReviews && (
               <div style={{ textAlign: 'center', marginTop: '16px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                  Showing {reviews.length} of {Math.max(ratings?.totalReviews || 0, reviews.length)}
+                </div>
                 <button
                   className="btn btn-secondary"
                   onClick={loadMoreReviews}

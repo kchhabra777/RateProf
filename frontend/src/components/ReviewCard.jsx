@@ -6,6 +6,10 @@ import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'sonner';
 
+// One vote palette for reviews and replies: upvote = red, downvote = blue
+const VOTE_UP = '#ef4444';
+const VOTE_DOWN = '#3b82f6';
+
 export const ReviewCard = ({ review, onUpdate }) => {
   const { user } = useAuth();
   const isOwnReview = Boolean(
@@ -294,7 +298,7 @@ export const ReviewCard = ({ review, onUpdate }) => {
               style={{
                 padding: '2px 8px',
                 fontSize: '11px',
-                color: replyVoteState[reply.replyId] === 'UP' ? 'var(--badge-verified-text)' : 'var(--text-secondary)',
+                color: replyVoteState[reply.replyId] === 'UP' ? VOTE_UP : 'var(--text-secondary)',
                 fontWeight: replyVoteState[reply.replyId] === 'UP' ? 700 : 500,
                 opacity: user?.role !== 'STUDENT' ? 0.6 : 1,
                 cursor: user?.role !== 'STUDENT' ? 'not-allowed' : isVotingReply[reply.replyId] ? 'default' : 'pointer'
@@ -313,7 +317,7 @@ export const ReviewCard = ({ review, onUpdate }) => {
               style={{
                 padding: '2px 8px',
                 fontSize: '11px',
-                color: replyVoteState[reply.replyId] === 'DOWN' ? 'var(--primary)' : 'var(--text-secondary)',
+                color: replyVoteState[reply.replyId] === 'DOWN' ? VOTE_DOWN : 'var(--text-secondary)',
                 fontWeight: replyVoteState[reply.replyId] === 'DOWN' ? 700 : 500,
                 opacity: user?.role !== 'STUDENT' ? 0.6 : 1,
                 cursor: user?.role !== 'STUDENT' ? 'not-allowed' : isVotingReply[reply.replyId] ? 'default' : 'pointer'
@@ -362,8 +366,8 @@ export const ReviewCard = ({ review, onUpdate }) => {
   return (
     <div className="card" style={{ marginBottom: '16px' }}>
       {/* Header with Student Name, Roll No & Email */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-        <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+        <div style={{ minWidth: 0, flex: '1 1 220px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {/* Student Name & Roll Number */}
             <span className={`badge ${user?.role === 'ADMIN' ? 'badge-primary' : 'badge-verified'}`} style={{ fontSize: '13px', fontWeight: 700 }}>
@@ -402,7 +406,7 @@ export const ReviewCard = ({ review, onUpdate }) => {
 
             {/* Course Code & Name */}
             {review.courseCode && (
-              <span className="badge badge-neutral" style={{ fontWeight: 700 }}>
+              <span className="badge badge-neutral" style={{ fontWeight: 700, maxWidth: '100%', whiteSpace: 'normal', textAlign: 'left' }}>
                 {review.courseCode} {review.courseName ? `• ${review.courseName}` : ''}
               </span>
             )}
@@ -440,7 +444,7 @@ export const ReviewCard = ({ review, onUpdate }) => {
                 borderRadius: '20px', 
                 background: theme.bg,
                 border: `1px solid ${theme.border}`,
-                color: theme.color,
+                color: theme.text || theme.color,
                 boxShadow: theme.glow,
                 letterSpacing: '0.01em'
               }}>
@@ -479,7 +483,7 @@ export const ReviewCard = ({ review, onUpdate }) => {
                 padding: '6px 8px',
                 background: 'transparent', border: 'none',
                 cursor: (isOwnReview || user?.role !== 'STUDENT') ? 'not-allowed' : isVoting ? 'default' : 'pointer',
-                color: hasVoted === 'UP' ? '#ef4444' : 'var(--text-secondary)',
+                color: hasVoted === 'UP' ? VOTE_UP : 'var(--text-secondary)',
                 opacity: (isOwnReview || user?.role !== 'STUDENT') ? 0.5 : 1,
                 transition: 'all 0.2s ease'
               }}
@@ -487,14 +491,14 @@ export const ReviewCard = ({ review, onUpdate }) => {
               onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
               title={user?.role !== 'STUDENT' ? 'Only students can vote' : isOwnReview ? 'You cannot vote on your own review' : hasVoted === 'UP' ? 'Click again to remove your upvote' : 'Upvote'}
             >
-              <ArrowBigUp size={18} fill={hasVoted === 'UP' ? '#ef4444' : 'none'} strokeWidth={hasVoted === 'UP' ? 0 : 1.5} />
+              <ArrowBigUp size={18} fill={hasVoted === 'UP' ? VOTE_UP : 'none'} strokeWidth={hasVoted === 'UP' ? 0 : 1.5} />
             </button>
             <span style={{
               fontSize: '13px',
               fontWeight: 700,
               minWidth: '22px',
               textAlign: 'center',
-              color: hasVoted === 'UP' ? '#ef4444' : hasVoted === 'DOWN' ? '#3b82f6' : 'var(--text-primary)'
+              color: hasVoted === 'UP' ? VOTE_UP : hasVoted === 'DOWN' ? VOTE_DOWN : 'var(--text-primary)'
             }}>
               {upvotes - downvotes}
             </span>
@@ -507,7 +511,7 @@ export const ReviewCard = ({ review, onUpdate }) => {
                 padding: '6px 8px',
                 background: 'transparent', border: 'none',
                 cursor: (isOwnReview || user?.role !== 'STUDENT') ? 'not-allowed' : isVoting ? 'default' : 'pointer',
-                color: hasVoted === 'DOWN' ? '#3b82f6' : 'var(--text-secondary)',
+                color: hasVoted === 'DOWN' ? VOTE_DOWN : 'var(--text-secondary)',
                 opacity: (isOwnReview || user?.role !== 'STUDENT') ? 0.5 : 1,
                 transition: 'all 0.2s ease'
               }}
@@ -515,7 +519,7 @@ export const ReviewCard = ({ review, onUpdate }) => {
               onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
               title={user?.role !== 'STUDENT' ? 'Only students can vote' : isOwnReview ? 'You cannot vote on your own review' : hasVoted === 'DOWN' ? 'Click again to remove your downvote' : 'Downvote'}
             >
-              <ArrowBigDown size={18} fill={hasVoted === 'DOWN' ? '#3b82f6' : 'none'} strokeWidth={hasVoted === 'DOWN' ? 0 : 1.5} />
+              <ArrowBigDown size={18} fill={hasVoted === 'DOWN' ? VOTE_DOWN : 'none'} strokeWidth={hasVoted === 'DOWN' ? 0 : 1.5} />
             </button>
           </div>
 

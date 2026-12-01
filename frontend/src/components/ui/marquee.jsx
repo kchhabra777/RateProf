@@ -69,6 +69,12 @@ export function Marquee({
         .marquee-scroller.paused {
           animation-play-state: paused;
         }
+
+        @media (prefers-reduced-motion: reduce) {
+          .marquee-scroller {
+            animation: none;
+          }
+        }
       `}
       </style>
       <div
