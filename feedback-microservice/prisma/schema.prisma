@@ -80,12 +80,15 @@ model CourseOffering {
   ltp          String         @default("L")
   isElective   Boolean        @default(false)
   isArchived   Boolean        @default(false)
+  // Used by semester rollover: offerings of past semesters are set to false (not deleted)
+  isCurrentSemester Boolean   @default(true)
   teacher      TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
 
   @@index([batchTaught, branchTaught])
   @@index([teacherId])
   @@index([courseCode])
   @@index([isElective])
+  @@index([isCurrentSemester])
 }
 
 model Review {
